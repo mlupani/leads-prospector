@@ -4,7 +4,7 @@
   "description": "Prospección de negocios locales via Google Places + enriquecimiento web",
   "main": "dist/scripts/main.js",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node -e \"require('fs').cpSync('src/dashboard/public','dist/dashboard/public',{recursive:true})\"",
     "start": "node dist/dashboard/server.js",
     "dev": "ts-node --esm src/scripts/main.ts",
     "discover": "ts-node src/scripts/discover.ts",
