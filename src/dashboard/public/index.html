@@ -1,0 +1,3500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Prospector — Parrillas, Mis Productos & Software Factory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #080a0e;
+      --surface:   #0e1118;
+      --surface2:  #141820;
+      --surface3:  #1b2130;
+      --border:    #1f2535;
+      --border2:   #2a3346;
+      --hot:       #ff4757;
+      --hot-bg:    rgba(255,71,87,0.1);
+      --warm:      #ffa502;
+      --warm-bg:   rgba(255,165,2,0.1);
+      --cold:      #3742fa;
+      --cold-bg:   rgba(55,66,250,0.1);
+      --wa:        #25d366;
+      --ig:        #e1306c;
+      --web:       #4a9eff;
+      --text:      #e2e8f5;
+      --muted:     #4a5568;
+      --muted2:    #718096;
+      --accent:    #7c6bff;
+      --accent2:   #a78bfa;
+      --green:     #00d4a0;
+      --radius:    8px;
+      --font:      'Space Grotesk', sans-serif;
+      --serif:     'Instrument Serif', serif;
+      --mono:      'JetBrains Mono', monospace;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    ::selection { background: rgba(124,107,255,0.3); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+    /* ── Layout ── */
+    .app { display: flex; height: 100vh; overflow: hidden; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 220px;
+      min-width: 220px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-brand {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-logo {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-style: italic;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 3px;
+    }
+    .brand-logo span { color: var(--accent2); }
+    .brand-sub {
+      font-size: 10px;
+      font-family: var(--mono);
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 0;
+      overflow-y: auto;
+    }
+
+    .nav-label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 8px 20px 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 20px;
+      cursor: pointer;
+      border-radius: 0;
+      transition: background 0.15s, color 0.15s;
+      color: var(--muted2);
+      font-size: 13px;
+      font-weight: 500;
+      border-left: 3px solid transparent;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active {
+      background: rgba(124,107,255,0.08);
+      color: var(--accent2);
+      border-left-color: var(--accent);
+    }
+    .nav-item svg { flex-shrink: 0; opacity: 0.8; }
+    .nav-item.active svg { opacity: 1; }
+
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      cursor: pointer;
+      padding: 0;
+    }
+    .menu-toggle:hover { background: var(--surface2); border-color: var(--border2); }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 40;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+      pointer-events: none;
+    }
+    .sidebar-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .sidebar-close {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--muted2);
+      cursor: pointer;
+      padding: 0;
+      margin-left: auto;
+    }
+    .sidebar-close:hover { color: var(--text); background: var(--surface2); }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Main ── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .page-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .page-title span {
+      color: var(--muted2);
+      font-weight: 400;
+      margin-left: 6px;
+      font-size: 13px;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted2);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+    .btn-seguir {
+      background: rgba(99, 102, 241, 0.12);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.28);
+    }
+    .btn-seguir:hover { background: rgba(99, 102, 241, 0.2); color: #c7d2fe; }
+    .btn-seguir.active {
+      background: rgba(99, 102, 241, 0.22);
+      color: #e0e7ff;
+      border-color: rgba(129, 140, 248, 0.5);
+    }
+    .seguimiento-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: #6b5ce7; }
+    .btn-wa {
+      background: rgba(37,211,102,0.1);
+      color: var(--wa);
+      border-color: rgba(37,211,102,0.25);
+    }
+    .btn-wa:hover { background: rgba(37,211,102,0.18); }
+    .btn-ig {
+      background: rgba(225,48,108,0.1);
+      color: var(--ig);
+      border-color: rgba(225,48,108,0.25);
+    }
+    .btn-ig:hover { background: rgba(225,48,108,0.18); }
+    .btn-web {
+      background: rgba(74,158,255,0.1);
+      color: var(--web);
+      border-color: rgba(74,158,255,0.25);
+    }
+    .btn-web:hover { background: rgba(74,158,255,0.18); }
+    .btn-danger {
+      background: rgba(255,71,87,0.08);
+      color: var(--hot);
+      border-color: rgba(255,71,87,0.2);
+    }
+    .btn-danger:hover { background: rgba(255,71,87,0.15); }
+    .btn-sm { padding: 5px 10px; font-size: 11px; }
+    .btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 5px; }
+
+    /* ── Content area ── */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+    }
+
+    /* ── Stats Cards ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      transition: border-color 0.2s;
+    }
+    .stat-card:hover { border-color: var(--border2); }
+    .stat-card-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .stat-card-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-card-value.hot { color: var(--hot); }
+    .stat-card-value.warm { color: var(--warm); }
+    .stat-card-value.cold { color: var(--cold); }
+    .stat-card-value.green { color: var(--green); }
+    .stat-card-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-family: var(--mono);
+    }
+
+    /* ── KPI contactos diarios ── */
+    .daily-kpi {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.12) 0%, rgba(15, 17, 23, 0.95) 55%);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+    .daily-kpi-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .daily-kpi-value {
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .daily-kpi-value span {
+      color: var(--muted);
+      font-size: 22px;
+      font-weight: 600;
+    }
+    .daily-kpi-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .daily-kpi-meta strong { color: var(--text); }
+    .daily-kpi-progress-wrap {
+      min-width: 220px;
+    }
+    .daily-kpi-progress-bar {
+      height: 10px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .daily-kpi-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--hot) 0%, #f97316 100%);
+      transition: width 0.35s ease;
+      min-width: 0;
+    }
+    .daily-kpi-progress-fill.complete {
+      background: linear-gradient(90deg, var(--green) 0%, #22c55e 100%);
+    }
+    .daily-kpi-percent {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+      font-family: var(--mono);
+    }
+    @media (max-width: 720px) {
+      .daily-kpi { grid-template-columns: 1fr; }
+      .daily-kpi-progress-wrap { min-width: 0; }
+    }
+
+    /* ── Filters Bar ── */
+    .filters-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      max-width: 320px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px 8px 34px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+      position: relative;
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 200px; max-width: 320px; }
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-input::placeholder { color: var(--muted); }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted2);
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .filter-chip:hover { border-color: var(--border2); color: var(--text); }
+    .filter-chip.active-hot { background: var(--hot-bg); border-color: var(--hot); color: var(--hot); }
+    .filter-chip.active-warm { background: var(--warm-bg); border-color: var(--warm); color: var(--warm); }
+    .filter-chip.active-cold { background: var(--cold-bg); border-color: var(--cold); color: var(--cold); }
+    .filter-chip.active { background: rgba(124,107,255,0.1); border-color: var(--accent); color: var(--accent2); }
+
+    select.filter-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 10px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+    select.filter-select:focus { border-color: var(--accent); }
+
+    /* ── Results info ── */
+    .results-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .results-count {
+      font-size: 12px;
+      color: var(--muted2);
+      font-family: var(--mono);
+    }
+    .results-count strong { color: var(--text); }
+
+    /* ── Leads Table ── */
+    .leads-table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .leads-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .leads-table th {
+      background: var(--surface2);
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    .leads-table th:hover { color: var(--muted2); }
+    .leads-table th .sort-icon { display: inline-block; margin-left: 4px; opacity: 0.5; }
+    .leads-table th.sorted .sort-icon { opacity: 1; color: var(--accent2); }
+
+    .leads-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .leads-table tr:last-child td { border-bottom: none; }
+    .leads-table tr:hover td { background: var(--surface2); }
+    .leads-table tr { transition: background 0.1s; cursor: pointer; }
+
+    /* ── Temperature Badge ── */
+    .temp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .temp-badge.hot { background: var(--hot-bg); color: var(--hot); border: 1px solid rgba(255,71,87,0.3); }
+    .temp-badge.warm { background: var(--warm-bg); color: var(--warm); border: 1px solid rgba(255,165,2,0.3); }
+    .temp-badge.cold { background: var(--cold-bg); color: var(--cold); border: 1px solid rgba(55,66,250,0.3); }
+
+    /* ── Score Bar ── */
+    .score-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .score-bar-outer {
+      width: 52px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .score-bar-inner {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.3s;
+    }
+    .score-val {
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--mono);
+      min-width: 26px;
+    }
+
+    /* ── Contact Icons ── */
+    .contact-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .contact-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 11px;
+    }
+    .contact-icon.wa { background: rgba(37,211,102,0.08); border-color: rgba(37,211,102,0.2); color: var(--wa); }
+    .contact-icon.wa:hover { background: rgba(37,211,102,0.18); }
+    .contact-icon.ig { background: rgba(225,48,108,0.08); border-color: rgba(225,48,108,0.2); color: var(--ig); }
+    .contact-icon.ig:hover { background: rgba(225,48,108,0.18); }
+    .contact-icon.web { background: rgba(74,158,255,0.08); border-color: rgba(74,158,255,0.2); color: var(--web); }
+    .contact-icon.web:hover { background: rgba(74,158,255,0.18); }
+    .contact-icon.email { background: rgba(168,85,247,0.08); border-color: rgba(168,85,247,0.2); color: #a855f7; }
+    .contact-icon.email:hover { background: rgba(168,85,247,0.18); }
+    .contact-icon.maps { background: rgba(255,165,2,0.08); border-color: rgba(255,165,2,0.2); color: var(--warm); }
+    .contact-icon.maps:hover { background: rgba(255,165,2,0.18); }
+    .contact-icon.disabled { opacity: 0.2; cursor: default; pointer-events: none; }
+
+    /* ── Business name cell ── */
+    .biz-name {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text);
+      display: block;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .biz-category {
+      font-size: 11px;
+      color: var(--muted2);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* ── Address cell ── */
+    .addr-text {
+      font-size: 12px;
+      color: var(--muted2);
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ── Rating ── */
+    .rating-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .rating-stars { color: var(--warm); font-size: 11px; }
+    .rating-val { font-size: 12px; font-weight: 600; font-family: var(--mono); }
+    .rating-count { font-size: 10px; color: var(--muted); font-family: var(--mono); }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--muted);
+    }
+    .empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+    .empty-state h3 { font-size: 18px; color: var(--muted2); margin-bottom: 8px; }
+    .empty-state p { font-size: 13px; max-width: 320px; margin: 0 auto 24px; line-height: 1.6; }
+
+    /* ── Modal / Drawer ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .drawer {
+      width: 480px;
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal-overlay.open .drawer { transform: translateX(0); }
+
+    .email-batch-overlay {
+      align-items: center;
+      justify-content: center;
+    }
+    .email-batch-dialog {
+      width: min(640px, 92vw);
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      transform: scale(0.96);
+      transition: transform 0.2s;
+    }
+    .email-batch-overlay.open .email-batch-dialog { transform: scale(1); }
+    .email-batch-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .email-batch-stat {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .email-batch-stat-val { font-size: 22px; font-weight: 700; color: #a855f7; }
+    .email-batch-stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .email-sample {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .email-sample strong { color: var(--text); }
+    .email-rubro-tag {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(168,85,247,0.12);
+      color: #a855f7;
+      margin-right: 6px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .email-test-box {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+    .email-test-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .email-test-input {
+      flex: 1;
+      min-width: 200px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .email-test-input:focus { border-color: #a855f7; }
+
+    .drawer-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+    .drawer-close {
+      background: transparent;
+      border: none;
+      color: var(--muted2);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      transition: color 0.15s;
+      flex-shrink: 0;
+    }
+    .drawer-close:hover { color: var(--text); }
+
+    .drawer-body { padding: 24px; }
+
+    .detail-biz-name {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-style: italic;
+      color: var(--text);
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+    .detail-category {
+      font-size: 12px;
+      color: var(--muted2);
+      margin-bottom: 16px;
+    }
+
+    .detail-section { margin-bottom: 24px; }
+    .detail-section-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .detail-section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .detail-row-label {
+      color: var(--muted);
+      min-width: 100px;
+      font-size: 11px;
+      padding-top: 2px;
+    }
+    .detail-row-value { color: var(--text); flex: 1; word-break: break-all; }
+    .detail-row-value a { color: var(--accent2); text-decoration: none; }
+    .detail-row-value a:hover { text-decoration: underline; }
+
+    .reasons-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .reason-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(124,107,255,0.1);
+      color: var(--accent2);
+      border: 1px solid rgba(124,107,255,0.25);
+    }
+
+    .score-large {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+    }
+    .score-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      font-family: var(--mono);
+      flex-shrink: 0;
+    }
+
+    /* ── Contact action buttons in drawer ── */
+    .contact-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .wa-message-wrap {
+      margin-top: 12px;
+    }
+    .wa-message-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.6;
+      white-space: pre-wrap;
+      font-family: var(--mono);
+      resize: vertical;
+      width: 100%;
+      outline: none;
+      min-height: 80px;
+    }
+    .wa-message-box:focus { border-color: var(--wa); }
+
+    /* ── Scraper Panel ── */
+    .scraper-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .scraper-panel-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface2);
+    }
+    .scraper-panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .scraper-panel-body { padding: 18px; }
+
+    .searches-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .search-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+    }
+    .search-item-query { flex: 1; font-size: 13px; color: var(--text); }
+    .search-item-max { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+    .input-field {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+    .input-field:focus { border-color: var(--accent); }
+    .input-field::placeholder { color: var(--muted); }
+
+    .log-terminal {
+      background: #020409;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #7fce9e;
+      height: 180px;
+      overflow-y: auto;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .log-terminal .log-err { color: #ff6b6b; }
+    .log-terminal .log-info { color: #4a9eff; }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .tab {
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted2);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+      margin-bottom: -1px;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent2); border-bottom-color: var(--accent); }
+
+    /* ── Loading ── */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .pulse {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* ── Utils ── */
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .flex-1 { flex: 1; }
+    .text-muted { color: var(--muted2); }
+    .text-xs { font-size: 11px; }
+    .font-mono { font-family: var(--mono); }
+    .hidden { display: none !important; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .menu-toggle { display: inline-flex; }
+      .sidebar-close { display: inline-flex; }
+
+      .sidebar-brand {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 16px 16px 14px;
+      }
+      .brand-sub {
+        white-space: normal;
+        line-height: 1.4;
+        max-width: 180px;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(280px, 86vw);
+        min-width: 0;
+        z-index: 50;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+        box-shadow: none;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 8px 0 32px rgba(0, 0, 0, 0.45);
+      }
+
+      .header {
+        padding: 0 12px 0 14px;
+        gap: 10px;
+      }
+      .page-title {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .page-title span {
+        display: block;
+        margin-left: 0;
+        margin-top: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .header-actions {
+        flex-shrink: 0;
+        gap: 6px;
+      }
+      .content { padding: 16px; }
+    }
+
+    @media (max-width: 560px) {
+      .header-actions .btn-ghost {
+        font-size: 0;
+        gap: 0;
+        padding: 7px 9px;
+      }
+      .header-actions .btn-primary {
+        padding: 7px 10px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div>
+          <div class="brand-logo">Lead <span>Prospector</span></div>
+          <div class="brand-sub">Parrillas · Mis Productos · Software Factory</div>
+        </div>
+        <button type="button" class="sidebar-close" onclick="closeMobileSidebar()" aria-label="Cerrar menú">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-label">Módulo</div>
+        <div class="nav-item active" data-module="parrillas" onclick="switchModule('parrillas', this); closeMobileSidebar()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          Parrillas
+        </div>
+        <div class="nav-item" data-module="misproductos" onclick="switchModule('misproductos', this); closeMobileSidebar()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg>
+          Mis Productos
+        </div>
+        <div class="nav-item" data-module="softwarefactory" onclick="switchModule('softwarefactory', this); closeMobileSidebar()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          Software Factory
+        </div>
+
+        <div class="nav-label" style="margin-top:12px">Vistas</div>
+        <div class="nav-item" data-view="leads" onclick="switchView('leads', this); closeMobileSidebar()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Leads
+        </div>
+        <div class="nav-item" data-view="scraper" onclick="switchView('scraper', this); closeMobileSidebar()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Scraper
+        </div>
+        <div class="nav-item" data-view="config" onclick="switchView('config', this); closeMobileSidebar()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 1.41 1.41M5.64 18.36l-.71.71M20.73 12H21M3 12H2.27M19.07 19.07l-.71-.71M5.64 5.64l-.71-.71M12 21v-.73M12 3V2.27"/></svg>
+          Configuración
+        </div>
+
+        <div class="nav-label" style="margin-top:12px">Seguimiento</div>
+        <div class="nav-item" id="nav-en-seguimiento" onclick="applyQuickFilter('en-seguimiento'); closeMobileSidebar()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          En seguimiento
+        </div>
+
+        <div class="nav-label quick-filters-label" style="margin-top:8px">Filtros rápidos</div>
+        <div id="quick-filters-parrillas">
+          <div class="nav-item" onclick="applyQuickFilter('wa'); closeMobileSidebar()">Con WhatsApp</div>
+          <div class="nav-item" onclick="applyQuickFilter('email'); closeMobileSidebar()">Con email</div>
+          <div class="nav-item" onclick="applyQuickFilter('no-contact'); closeMobileSidebar()">Sin contacto</div>
+        </div>
+        <div id="quick-filters-misproductos" class="hidden">
+          <div class="nav-item" onclick="applyQuickFilter('hot'); closeMobileSidebar()">Hot leads</div>
+          <div class="nav-item" onclick="applyQuickFilter('warm'); closeMobileSidebar()">Warm leads</div>
+          <div class="nav-item" onclick="applyQuickFilter('no-web'); closeMobileSidebar()">Sin sitio web</div>
+          <div class="nav-item" onclick="applyQuickFilter('has-wa'); closeMobileSidebar()">Tienen WhatsApp</div>
+          <div class="nav-item" onclick="applyQuickFilter('has-email'); closeMobileSidebar()">Con email</div>
+        </div>
+        <div id="quick-filters-softwarefactory" class="hidden">
+          <div class="nav-item" onclick="applyQuickFilter('hot'); closeMobileSidebar()">Hot leads</div>
+          <div class="nav-item" onclick="applyQuickFilter('warm'); closeMobileSidebar()">Warm leads</div>
+          <div class="nav-item" onclick="applyQuickFilter('no-web'); closeMobileSidebar()">Sin sitio web</div>
+          <div class="nav-item" onclick="applyQuickFilter('has-wa'); closeMobileSidebar()">Tienen WhatsApp</div>
+          <div class="nav-item" onclick="applyQuickFilter('has-email'); closeMobileSidebar()">Con email</div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="text-xs text-muted font-mono" id="last-updated">—</div>
+      </div>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <div class="main">
+      <!-- Header -->
+      <header class="header">
+        <button type="button" class="menu-toggle" id="menu-toggle" onclick="toggleMobileSidebar()" aria-label="Abrir menú">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="page-title">
+          <span id="view-title">Leads</span>
+          <span id="view-subtitle">Google Maps Prospector</span>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-ghost btn-sm hidden" id="btn-batch-emails" onclick="openEmailBatchModal()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            Enviar emails
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="refreshLeads()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Actualizar
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="exportCsv()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            CSV
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="switchView('scraper', null)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Nuevo Scraping
+          </button>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <div class="content">
+
+        <!-- ── VIEW: LEADS ── -->
+        <div id="view-leads">
+          <div class="daily-kpi" id="daily-kpi">
+            <div>
+              <div class="daily-kpi-label">Meta diaria de contactos</div>
+              <div class="daily-kpi-value" id="daily-kpi-value">—<span> / —</span></div>
+              <div class="daily-kpi-meta" id="daily-kpi-meta">Cargando...</div>
+            </div>
+            <div class="daily-kpi-progress-wrap">
+              <div class="daily-kpi-percent" id="daily-kpi-percent">0%</div>
+              <div class="daily-kpi-progress-bar">
+                <div class="daily-kpi-progress-fill" id="daily-kpi-progress" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+          <!-- Stats Parrillas -->
+          <div class="stats-grid" id="stats-grid-parrillas">
+            <div class="stat-card">
+              <div class="stat-card-label">Total Leads</div>
+              <div class="stat-card-value" id="stat-p-total">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">Con WhatsApp</div>
+              <div class="stat-card-value" id="stat-p-wa" style="color:var(--wa)">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">Con email</div>
+              <div class="stat-card-value" id="stat-p-email">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">Sin contacto</div>
+              <div class="stat-card-value" id="stat-p-no-contact">—</div>
+            </div>
+          </div>
+          <!-- Stats Mis Productos -->
+          <div class="stats-grid hidden" id="stats-grid-misproductos">
+            <div class="stat-card">
+              <div class="stat-card-label">Total Leads</div>
+              <div class="stat-card-value" id="stat-total">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">HOT 🔥</div>
+              <div class="stat-card-value hot" id="stat-hot">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">WARM ⚡</div>
+              <div class="stat-card-value warm" id="stat-warm">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">Score Promedio</div>
+              <div class="stat-card-value green" id="stat-score">—</div>
+              <div class="stat-card-sub">de 100 pts</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">Sin web</div>
+              <div class="stat-card-value" id="stat-no-web">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">Con Instagram</div>
+              <div class="stat-card-value" id="stat-ig">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">Con WhatsApp</div>
+              <div class="stat-card-value" id="stat-wa">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">Con email</div>
+              <div class="stat-card-value" id="stat-email" style="color:#a855f7">—</div>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="filters-bar">
+            <div class="search-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input
+                type="text"
+                class="search-input"
+                placeholder="Buscar nombre, categoría, ciudad..."
+                id="search-input"
+                oninput="applyFilters()"
+              />
+            </div>
+
+            <div class="filter-chip" id="chip-all" onclick="setTempFilter('all', this)">Todos</div>
+            <div class="filter-chip" id="chip-hot" onclick="setTempFilter('hot', this)">🔥 Hot</div>
+            <div class="filter-chip" id="chip-warm" onclick="setTempFilter('warm', this)">⚡ Warm</div>
+            <div class="filter-chip" id="chip-cold" onclick="setTempFilter('cold', this)">❄ Cold</div>
+
+            <select class="filter-select" id="filter-contact" onchange="applyFilters()">
+              <option value="">Todos los contactos</option>
+              <option value="wa">Con WhatsApp</option>
+              <option value="email">Con email</option>
+              <option value="no-contact">Sin contacto</option>
+              <option value="ig">Con Instagram</option>
+              <option value="web">Con sitio web</option>
+              <option value="no-web">Sin sitio web</option>
+              <option value="contactado">Ya contactados</option>
+              <option value="no-contactado">Sin contactar</option>
+              <option value="en-seguimiento">En seguimiento</option>
+            </select>
+
+            <select class="filter-select" id="sort-select" onchange="applyFilters()">
+              <option value="score-desc">Mayor score</option>
+              <option value="score-asc">Menor score</option>
+              <option value="reviews-desc">Más reseñas</option>
+              <option value="name-asc">Nombre A-Z</option>
+            </select>
+          </div>
+
+          <div class="results-info">
+            <div class="results-count">
+              Mostrando <strong id="results-shown">0</strong> de <strong id="results-total">0</strong> leads
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="leads-table-wrap" id="leads-table-container">
+            <div class="empty-state" id="empty-state">
+              <div class="empty-state-icon">🗂</div>
+              <h3>No hay leads todavía</h3>
+              <p id="empty-state-text">Ejecuta el descubrimiento o el scraper según el módulo para cargar leads.</p>
+              <button class="btn btn-primary" onclick="switchView('scraper', null)">
+                Ir al Scraper
+              </button>
+            </div>
+            <table class="leads-table hidden" id="leads-table">
+              <thead id="leads-thead">
+                <tr><th>Negocio</th><th>Ciudad</th><th>Score</th><th>Temp.</th><th>Reseñas</th><th>Contacto</th><th>Acciones</th></tr>
+              </thead>
+              <tbody id="leads-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ── VIEW: SCRAPER ── -->
+        <div id="view-scraper" class="hidden">
+          <!-- Scraper Parrillas -->
+          <div id="scraper-content-parrillas">
+            <div class="scraper-panel">
+              <div class="scraper-panel-header">
+                <span class="scraper-panel-title">Búsquedas Parrillas (keyword + ubicación)</span>
+                <button class="btn btn-ghost btn-sm" onclick="openAddParrillasSearch()">+ Agregar</button>
+              </div>
+              <div class="scraper-panel-body">
+                <div class="searches-list" id="parrillas-searches-list"></div>
+                <div style="margin-top:16px;">
+                  <button class="btn btn-primary" id="btn-run-parrillas-scraper" onclick="runParrillasScraper()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Iniciar descubrimiento (Google Places)
+                  </button>
+                  <button class="btn btn-danger btn-sm" id="btn-stop-parrillas-scraper" style="display:none;margin-left:8px" onclick="stopParrillasScraper()">Detener</button>
+                </div>
+              </div>
+            </div>
+            <div id="parrillas-log-wrap" style="display:none;margin-top:16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span class="text-xs font-mono text-muted" id="parrillas-log-status">Ejecutando...</span>
+                <button class="btn btn-ghost btn-xs" onclick="clearParrillasLog()">Limpiar</button>
+              </div>
+              <div class="log-terminal" id="parrillas-log-terminal"></div>
+            </div>
+          </div>
+
+          <!-- Scraper Mis Productos -->
+          <div id="scraper-content-misproductos" class="hidden">
+            <div class="scraper-panel">
+              <div class="scraper-panel-header">
+                <span class="scraper-panel-title">Búsquedas configuradas (Google Maps)</span>
+                <button class="btn btn-ghost btn-sm" onclick="openAddSearch()">+ Agregar</button>
+              </div>
+              <div class="scraper-panel-body">
+                <div class="searches-list" id="searches-list"></div>
+                <div style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="text-xs text-muted">Origen de leads:</span>
+                    <select class="filter-select" id="opt-discovery-source" style="min-width:200px;" onchange="toggleEnrichmentOptions()">
+                      <option value="maps">Google Maps</option>
+                      <option value="instagram">Instagram Search (términos configurados)</option>
+                    </select>
+                  </div>
+                  <div id="opts-maps-only" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+                    <label style="display:flex;gap:6px;align-items:center;font-size:12px;cursor:pointer;">
+                      <input type="checkbox" id="opt-skip-enrichment" style="accent-color:var(--accent)"> Solo scraping (rápido)
+                    </label>
+                    <label style="display:flex;gap:6px;align-items:center;font-size:12px;cursor:pointer;">
+                      <input type="checkbox" id="opt-skip-web-analysis" style="accent-color:var(--accent)"> Sin análisis web
+                    </label>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span class="text-xs text-muted">Enriquecimiento:</span>
+                      <select class="filter-select" id="opt-enrichment-source" style="min-width:140px;">
+                        <option value="google">Google Search</option>
+                        <option value="none">Ninguno</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div style="margin-top:16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                  <button class="btn btn-primary" id="btn-run-scraper" onclick="runScraper()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Iniciar Scraping
+                  </button>
+                  <button class="btn btn-danger btn-sm" id="btn-stop-scraper" style="display:none;margin-left:8px" onclick="stopScraper()">Detener</button>
+                  <span class="text-xs text-muted" id="scraper-origin-hint">(origen: Google Maps)</span>
+                </div>
+              </div>
+            </div>
+            <div id="scraper-log-wrap" style="display:none;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <div class="flex items-center gap-2">
+                  <span class="pulse" id="log-pulse"></span>
+                  <span class="text-xs font-mono text-muted" id="log-status">Ejecutando...</span>
+                </div>
+                <button class="btn btn-ghost btn-xs" onclick="clearLog()">Limpiar</button>
+              </div>
+              <div class="log-terminal" id="log-terminal"></div>
+            </div>
+            <div id="add-search-modal" style="display:none; margin-top:16px;">
+              <div class="scraper-panel">
+                <div class="scraper-panel-header">
+                  <span class="scraper-panel-title">Nueva búsqueda</span>
+                  <button class="btn btn-ghost btn-xs" onclick="closeAddSearch()">Cancelar</button>
+                </div>
+                <div class="scraper-panel-body" style="display:grid;gap:12px;">
+                  <div>
+                    <label class="text-xs text-muted" style="display:block;margin-bottom:4px">Query de búsqueda *</label>
+                    <input class="input-field" id="new-search-query" placeholder='ej: "tienda de ropa en Rosario"' />
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div>
+                      <label class="text-xs text-muted" style="display:block;margin-bottom:4px">Máx. resultados</label>
+                      <input class="input-field" id="new-search-max" type="number" value="20" min="5" max="100" />
+                    </div>
+                    <div>
+                      <label class="text-xs text-muted" style="display:block;margin-bottom:4px">Ciudad (opcional)</label>
+                      <input class="input-field" id="new-search-city" placeholder="Rosario" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="text-xs text-muted" style="display:block;margin-bottom:4px">Palabras clave negativas (separadas por coma)</label>
+                    <input class="input-field" id="new-search-neg" placeholder="cadena, franquicia, supermercado" />
+                  </div>
+                  <button class="btn btn-primary" onclick="saveSearch()">Guardar búsqueda</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scraper Software Factory -->
+          <div id="scraper-content-softwarefactory" class="hidden">
+            <div class="scraper-panel">
+              <div class="scraper-panel-header">
+                <span class="scraper-panel-title">Búsqueda por rubro y zona (Google Maps)</span>
+              </div>
+              <div class="scraper-panel-body">
+                <div style="display:grid;gap:12px;max-width:520px;">
+                  <div>
+                    <label class="text-xs text-muted" style="display:block;margin-bottom:4px">Rubro / keyword</label>
+                    <input class="input-field" id="sf-keyword" placeholder="gimnasio, logistica y distribucion, empresa de seguridad..." list="sf-business-types" />
+                    <datalist id="sf-business-types"></datalist>
+                  </div>
+                  <div>
+                    <label class="text-xs text-muted" style="display:block;margin-bottom:4px">Zona (opcional — vacío = todas las zonas)</label>
+                    <select class="filter-select" id="sf-location" style="width:100%;">
+                      <option value="">Todas las zonas configuradas</option>
+                    </select>
+                  </div>
+                  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+                    <label style="display:flex;gap:6px;align-items:center;font-size:12px;cursor:pointer;">
+                      <input type="checkbox" id="sf-opt-skip-enrichment" style="accent-color:var(--accent)"> Solo scraping (rápido)
+                    </label>
+                    <label style="display:flex;gap:6px;align-items:center;font-size:12px;cursor:pointer;">
+                      <input type="checkbox" id="sf-opt-skip-web-analysis" style="accent-color:var(--accent)"> Sin análisis web
+                    </label>
+                    <select class="filter-select" id="sf-opt-enrichment-source" style="min-width:140px;">
+                      <option value="google">Google Search</option>
+                      <option value="none">Ninguno</option>
+                    </select>
+                    <label style="display:flex;gap:6px;align-items:center;font-size:12px;cursor:pointer;">
+                      <input type="checkbox" id="sf-opt-force" style="accent-color:var(--accent)"> Forzar re-scrape (ignorar cobertura)
+                    </label>
+                  </div>
+                </div>
+                <div id="sf-zones-preview" class="text-xs text-muted" style="margin-top:12px;"></div>
+                <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                  <button class="btn btn-primary" id="btn-run-sf-scraper" onclick="runSoftwareFactoryScraper()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Iniciar Scraping
+                  </button>
+                  <button class="btn btn-danger btn-sm" id="btn-stop-sf-scraper" style="display:none" onclick="stopSoftwareFactoryScraper()">Detener</button>
+                </div>
+              </div>
+            </div>
+            <div class="scraper-panel" style="margin-top:16px;">
+              <div class="scraper-panel-header">
+                <span class="scraper-panel-title">Cobertura scrapeada (localidad × rubro)</span>
+                <button class="btn btn-ghost btn-xs" onclick="loadScrapeCoverage('softwarefactory')">Actualizar</button>
+              </div>
+              <div class="scraper-panel-body">
+                <p class="text-xs text-muted" style="margin-bottom:10px;">
+                  Al agregar zonas nuevas, el scraper solo ejecuta combinaciones que aún no están en esta tabla.
+                </p>
+                <div id="sf-coverage-table-wrap" class="text-xs text-muted">Cargando...</div>
+              </div>
+            </div>
+            <div id="sf-log-wrap" style="display:none;margin-top:16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span class="text-xs font-mono text-muted" id="sf-log-status">Ejecutando...</span>
+                <button class="btn btn-ghost btn-xs" onclick="clearSfLog()">Limpiar</button>
+              </div>
+              <div class="log-terminal" id="sf-log-terminal"></div>
+            </div>
+          </div>
+
+          <!-- Add Parrillas Search Modal -->
+          <div id="add-parrillas-search-modal" style="display:none; margin-top:16px;">
+            <div class="scraper-panel">
+              <div class="scraper-panel-header">
+                <span class="scraper-panel-title">Nueva búsqueda Parrillas</span>
+                <button class="btn btn-ghost btn-xs" onclick="closeAddParrillasSearch()">Cancelar</button>
+              </div>
+              <div class="scraper-panel-body" style="display:grid;gap:12px;">
+                <div>
+                  <label class="text-xs text-muted" style="display:block;margin-bottom:4px">Keyword *</label>
+                  <input class="input-field" id="new-parrillas-keyword" placeholder="parrillas" />
+                </div>
+                <div>
+                  <label class="text-xs text-muted" style="display:block;margin-bottom:4px">Ubicación *</label>
+                  <input class="input-field" id="new-parrillas-location" placeholder="Lanús" />
+                </div>
+                <button class="btn btn-primary" onclick="saveParrillasSearch()">Guardar búsqueda</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── VIEW: CONFIG ── -->
+        <div id="view-config" class="hidden">
+          <!-- Config Parrillas -->
+          <div id="config-content-parrillas" style="max-width:600px;">
+            <div class="scraper-panel" style="margin-bottom:16px;">
+              <div class="scraper-panel-header">
+                <span class="scraper-panel-title">Mensaje de WhatsApp (Parrillas)</span>
+              </div>
+              <div class="scraper-panel-body">
+                <p class="text-xs text-muted" style="margin-bottom:10px;">Usa <code style="background:var(--surface2);padding:1px 5px;border-radius:3px;">{{nombre}}</code>, <code>{{ciudad}}</code>, <code>{{categoria}}</code>.</p>
+                <textarea class="wa-message-box" id="wa-template-parrillas" style="min-height:140px;" placeholder="Hola! Vi su parrilla en Google..."></textarea>
+                <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="saveParrillasWaTemplate()">Guardar plantilla</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Config Mis Productos -->
+          <div id="config-content-misproductos" class="hidden" style="max-width:600px;">
+            <div class="scraper-panel" style="margin-bottom:16px;">
+              <div class="scraper-panel-header">
+                <span class="scraper-panel-title">Mensaje de WhatsApp (Mis Productos)</span>
+              </div>
+              <div class="scraper-panel-body">
+                <p class="text-xs text-muted" style="margin-bottom:10px;">Usa <code style="background:var(--surface2);padding:1px 5px;border-radius:3px;">{{nombre}}</code> para insertar el nombre del negocio.</p>
+                <textarea class="wa-message-box" id="wa-template" style="min-height:140px;" placeholder="Hola {{nombre}}! Vi tu negocio en Google y..."></textarea>
+                <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="saveWaTemplate()">Guardar plantilla</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Config Software Factory -->
+          <div id="config-content-softwarefactory" class="hidden" style="max-width:600px;">
+            <div class="scraper-panel" style="margin-bottom:16px;">
+              <div class="scraper-panel-header">
+                <span class="scraper-panel-title">Zonas de búsqueda</span>
+                <button class="btn btn-ghost btn-sm" onclick="openAddSfZone()">+ Agregar</button>
+              </div>
+              <div class="scraper-panel-body">
+                <div class="searches-list" id="sf-zones-list"></div>
+              </div>
+            </div>
+            <div class="scraper-panel" style="margin-bottom:16px;">
+              <div class="scraper-panel-header">
+                <span class="scraper-panel-title">Rubros por defecto</span>
+                <button class="btn btn-ghost btn-sm" onclick="openAddSfBusinessType()">+ Agregar</button>
+              </div>
+              <div class="scraper-panel-body">
+                <div class="searches-list" id="sf-business-types-list"></div>
+              </div>
+            </div>
+            <div class="scraper-panel" style="margin-bottom:16px;">
+              <div class="scraper-panel-header">
+                <span class="scraper-panel-title">Mensaje de WhatsApp (Software Factory)</span>
+              </div>
+              <div class="scraper-panel-body">
+                <p class="text-xs text-muted" style="margin-bottom:10px;">Usa <code style="background:var(--surface2);padding:1px 5px;border-radius:3px;">{{nombre}}</code> para insertar el nombre del negocio.</p>
+                <textarea class="wa-message-box" id="wa-template-sf" style="min-height:140px;" placeholder="Hola {{nombre}}! Vi su negocio..."></textarea>
+                <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="saveSoftwareFactoryConfig()">Guardar configuración</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL: Envío masivo de emails ── -->
+  <div class="modal-overlay email-batch-overlay" id="email-batch-modal" onclick="closeEmailBatchModal(event)">
+    <div class="email-batch-dialog" onclick="ev(event)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px;">
+        <div>
+          <div style="font-size:18px;font-weight:700;">Envío automático de emails</div>
+          <div class="text-xs text-muted" id="email-batch-from">Desde: —</div>
+        </div>
+        <button class="drawer-close" onclick="closeEmailBatchModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <p class="text-sm text-muted" style="margin:0;">
+        Se enviará un email personalizado según el <strong>rubro</strong> de cada lead.
+        Solo a leads con email que <strong>no estén marcados como contactados</strong>.
+        Al enviar exitosamente, se marcan como contactados automáticamente.
+      </p>
+
+      <div class="email-batch-stats" id="email-batch-stats">
+        <div class="email-batch-stat"><div class="email-batch-stat-val" id="eb-eligible">—</div><div class="email-batch-stat-label">A enviar</div></div>
+        <div class="email-batch-stat"><div class="email-batch-stat-val" id="eb-skipped-contacted">—</div><div class="email-batch-stat-label">Ya contactados</div></div>
+        <div class="email-batch-stat"><div class="email-batch-stat-val" id="eb-skipped-noemail">—</div><div class="email-batch-stat-label">Sin email</div></div>
+      </div>
+
+      <div id="email-batch-rubros" class="text-xs text-muted" style="margin-bottom:12px;"></div>
+
+      <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Vista previa (muestras)</div>
+      <div id="email-batch-samples"></div>
+
+      <div class="email-test-box">
+        <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Email de prueba</div>
+        <p class="text-xs text-muted" style="margin:6px 0 0;">
+          Enviá un ejemplo con negocio ficticio a tu casilla para ver el diseño real del correo.
+          El asunto incluye <code style="background:var(--surface2);padding:1px 5px;border-radius:3px;">[PRUEBA]</code> para identificarlo.
+        </p>
+        <div class="email-test-row">
+          <input
+            type="email"
+            id="email-test-to"
+            class="email-test-input"
+            placeholder="tu@email.com"
+            autocomplete="email"
+          />
+          <select class="filter-select" id="email-test-rubro">
+            <option value="gimnasio">Gimnasio (FitZone)</option>
+            <option value="inmobiliaria">Inmobiliaria (Sur Propiedades)</option>
+            <option value="restaurante">Restaurante (La Parrilla)</option>
+            <option value="hotel">Hotel / complejo / apart (Vista del Puerto)</option>
+            <option value="estetica">Centro de estética (Bella Piel)</option>
+            <option value="admin_propiedades">Administrador de propiedades (Rivadavia)</option>
+            <option value="concesionaria">Concesionaria (AutoPremium)</option>
+            <option value="alquiler_autos">Alquiler de autos (RentAuto Flotas)</option>
+            <option value="seguridad">Empresa de seguridad (ProGuard)</option>
+            <option value="logistica">Logística y distribución (Ruta Sur)</option>
+            <option value="default">Otro rubro (genérico)</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="btn-email-test" onclick="sendTestEmail()">
+            Enviarme prueba
+          </button>
+        </div>
+        <div id="email-test-result" class="text-xs" style="margin-top:8px;min-height:18px;"></div>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:8px;margin:16px 0 12px;font-size:13px;cursor:pointer;">
+        <input type="checkbox" id="email-batch-filtered-only" />
+        Solo leads visibles con el filtro actual
+      </label>
+
+      <div id="email-batch-result" class="hidden" style="margin:12px 0;padding:12px;border-radius:8px;font-size:13px;"></div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+        <button class="btn btn-ghost btn-sm" onclick="closeEmailBatchModal()">Cancelar</button>
+        <button class="btn btn-ghost btn-sm" id="btn-email-dryrun" onclick="sendBatchEmails(true)">Simular (dry run)</button>
+        <button class="btn btn-primary btn-sm" id="btn-email-send" onclick="sendBatchEmails(false)">Enviar emails</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DRAWER (Lead Detail) ── -->
+  <div class="modal-overlay" id="lead-modal" onclick="closeDrawer(event)">
+    <div class="drawer" id="lead-drawer">
+      <div class="drawer-header">
+        <div style="flex:1;">
+          <div class="detail-biz-name" id="d-name">—</div>
+          <div class="detail-category" id="d-category">—</div>
+        </div>
+        <button class="drawer-close" onclick="closeModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Score -->
+        <div class="score-large" id="d-score-block">
+          <div class="score-circle" id="d-score-circle">—</div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">Oportunidad para Mis Productos</div>
+            <div id="d-temp-badge"></div>
+          </div>
+        </div>
+
+        <!-- Razones -->
+        <div class="detail-section" id="d-reasons-section">
+          <div class="detail-section-title">Razones de oportunidad</div>
+          <div class="reasons-list" id="d-reasons"></div>
+        </div>
+
+        <!-- Contacto rápido -->
+        <div class="detail-section">
+          <div class="detail-section-title">Contacto rápido</div>
+          <div class="contact-actions" id="d-contact-actions"></div>
+        </div>
+
+        <!-- Mensaje de contacto -->
+        <div class="detail-section" id="d-wa-section" style="display:none;">
+          <div class="detail-section-title" id="d-wa-section-title">Mensaje de contacto</div>
+          <p class="text-xs text-muted" id="d-wa-section-hint" style="display:none;margin:0 0 8px;"></p>
+          <textarea class="wa-message-box" id="d-wa-message" rows="4"></textarea>
+          <div id="d-wa-actions" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-wa btn-sm" id="d-wa-send-btn" onclick="openWaMessage()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+              Enviar por WhatsApp
+            </button>
+            <a class="btn btn-ig btn-sm" id="d-wa-ig-btn" href="#" target="_blank" style="display:none;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+              Abrir Instagram
+            </a>
+            <button class="btn btn-ghost btn-sm" onclick="copyWaMessage(event)">Copiar mensaje</button>
+          </div>
+        </div>
+
+        <!-- Info del negocio -->
+        <div class="detail-section">
+          <div class="detail-section-title">Información del negocio</div>
+          <div class="detail-row">
+            <span class="detail-row-label">Dirección</span>
+            <span class="detail-row-value" id="d-address">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-row-label">Email</span>
+            <span class="detail-row-value" id="d-email">—</span>
+          </div>
+          <div class="detail-row" id="d-owner-row" style="display:none;">
+            <span class="detail-row-label">Dueño / Fundador</span>
+            <span class="detail-row-value" id="d-owner">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-row-label">Teléfono</span>
+            <span class="detail-row-value" id="d-phone">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-row-label">Sitio web</span>
+            <span class="detail-row-value" id="d-website">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-row-label">Instagram</span>
+            <span class="detail-row-value" id="d-instagram">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-row-label">Rating</span>
+            <span class="detail-row-value" id="d-rating">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-row-label">Reseñas</span>
+            <span class="detail-row-value" id="d-reviews">—</span>
+          </div>
+          <div class="detail-row" id="d-description-row" style="display:none;">
+            <span class="detail-row-label">Descripción</span>
+            <span class="detail-row-value" id="d-description"></span>
+          </div>
+        </div>
+
+        <!-- Análisis digital -->
+        <div class="detail-section">
+          <div class="detail-section-title">Presencia digital</div>
+          <div id="d-digital-flags" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+
+        <!-- Footer acciones -->
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button class="btn btn-seguir btn-sm" id="d-toggle-seguimiento-btn" onclick="toggleSeguimiento()">
+            Seguir
+          </button>
+          <button class="btn btn-ghost btn-sm" id="d-toggle-contactado-btn" onclick="toggleContactado()">
+            Marcar contactado
+          </button>
+          <a id="d-maps-link" href="#" target="_blank" class="btn btn-ghost btn-sm flex-1">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 7 12.1 8 13 1-.9 8-7.6 8-13a8 8 0 0 0-8-8z"/></svg>
+            Ver en Maps
+          </a>
+          <button class="btn btn-danger btn-sm" id="d-delete-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            Eliminar lead
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── State ──────────────────────────────────────────────────────────────────
+    let currentModule = 'parrillas' // 'parrillas' | 'misproductos' | 'softwarefactory'
+    let allLeads = []
+    let filteredLeads = []
+    let currentLead = null
+    let tempFilter = 'all'
+    let sortField = 'leadScore'
+    let sortDir = 'desc'
+    let scraperEventSource = null
+    let sfScraperEventSource = null
+    let parrillasScraperEventSource = null
+    let mapsSearches = []
+    let parrillasSearches = []
+    let sfConfig = { zones: [], businessTypes: [], maxResultsPerSearch: 20, waTemplate: '' }
+    let waTemplate = ''
+
+    // ── Init ──────────────────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      switchModule('parrillas')
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMobileSidebar()
+      })
+    })
+
+    // ── Mobile sidebar ────────────────────────────────────────────────────────
+    function openMobileSidebar() {
+      document.getElementById('sidebar')?.classList.add('open')
+      document.getElementById('sidebar-backdrop')?.classList.add('open')
+      document.body.style.overflow = 'hidden'
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar')?.classList.remove('open')
+      document.getElementById('sidebar-backdrop')?.classList.remove('open')
+      document.body.style.overflow = ''
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar')
+      if (sidebar?.classList.contains('open')) closeMobileSidebar()
+      else openMobileSidebar()
+    }
+
+    // ── Module Switch ────────────────────────────────────────────────────────
+    function switchModule(module, navEl) {
+      currentModule = module
+      document.querySelectorAll('[data-module]').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-module') === module)
+      })
+      if (navEl) navEl.classList.add('active')
+      document.getElementById('quick-filters-parrillas').classList.toggle('hidden', module !== 'parrillas')
+      document.getElementById('quick-filters-misproductos').classList.toggle('hidden', module !== 'misproductos')
+      document.getElementById('quick-filters-softwarefactory').classList.toggle('hidden', module !== 'softwarefactory')
+      document.getElementById('stats-grid-parrillas').classList.toggle('hidden', module !== 'parrillas')
+      document.getElementById('stats-grid-misproductos').classList.toggle('hidden', module === 'parrillas')
+      const emptyText = document.getElementById('empty-state-text')
+      if (emptyText) {
+        if (module === 'parrillas') {
+          emptyText.textContent = 'Ejecuta el descubrimiento (Google Places) para buscar parrillas en las ubicaciones configuradas.'
+        } else if (module === 'misproductos') {
+          emptyText.textContent = 'Ejecuta el scraper para encontrar negocios que podrían beneficiarse de Mis Productos.'
+        } else {
+          emptyText.textContent = 'Ejecuta el scraper con un rubro (gimnasio, inmobiliaria, etc.) en las zonas configuradas.'
+        }
+      }
+      document.getElementById('scraper-content-parrillas').classList.toggle('hidden', module !== 'parrillas')
+      document.getElementById('scraper-content-misproductos').classList.toggle('hidden', module !== 'misproductos')
+      document.getElementById('scraper-content-softwarefactory').classList.toggle('hidden', module !== 'softwarefactory')
+      document.getElementById('config-content-parrillas').classList.toggle('hidden', module !== 'parrillas')
+      document.getElementById('config-content-misproductos').classList.toggle('hidden', module !== 'misproductos')
+      document.getElementById('config-content-softwarefactory').classList.toggle('hidden', module !== 'softwarefactory')
+      updateBatchEmailButtonVisibility()
+      refreshLeads()
+      loadConfig()
+      const subs = {
+        parrillas: 'Parrillas (Google Places)',
+        misproductos: 'Mis Productos (Google Maps)',
+        softwarefactory: 'Software Factory (Google Maps)',
+      }
+      document.getElementById('view-subtitle').textContent = subs[module] || ''
+      if (document.getElementById('view-leads') && !document.getElementById('view-leads').classList.contains('hidden')) {
+        applyFilters()
+      }
+    }
+
+    // ── View Switch ───────────────────────────────────────────────────────────
+    function switchView(view, navEl) {
+      document.querySelectorAll('[id^="view-"]').forEach(el => el.classList.add('hidden'))
+      document.getElementById(`view-${view}`)?.classList.remove('hidden')
+
+      document.querySelectorAll('.nav-item[data-view]').forEach(el => el.classList.remove('active'))
+      if (navEl) navEl.classList.add('active')
+      else {
+        document.querySelector(`[data-view="${view}"]`)?.classList.add('active')
+      }
+
+      const titles = { leads: 'Leads', scraper: 'Scraper', config: 'Configuración' }
+      const subs = {
+        leads: {
+          parrillas: 'Parrillas (Google Places)',
+          misproductos: 'Mis Productos (Google Maps)',
+          softwarefactory: 'Software Factory (Google Maps)',
+        }[currentModule] || '',
+        scraper: 'Búsqueda de negocios',
+        config: 'Ajustes del sistema',
+      }
+      document.getElementById('view-title').textContent = titles[view] || view
+      document.getElementById('view-subtitle').textContent = subs[view] || ''
+      if (view === 'scraper' && currentModule === 'misproductos') toggleEnrichmentOptions()
+      if (view === 'scraper' && currentModule === 'softwarefactory') loadScrapeCoverage('softwarefactory')
+      updateBatchEmailButtonVisibility()
+    }
+
+    function updateBatchEmailButtonVisibility() {
+      const btn = document.getElementById('btn-batch-emails')
+      if (!btn) return
+      const onLeadsView = !document.getElementById('view-leads')?.classList.contains('hidden')
+      const supportsEmail = currentModule === 'softwarefactory' || currentModule === 'misproductos'
+      btn.classList.toggle('hidden', !(onLeadsView && supportsEmail))
+    }
+
+    function getEmailBatchApiBase() {
+      return currentModule === 'softwarefactory'
+        ? '/api/software-factory'
+        : '/api/mis-productos'
+    }
+
+    async function openEmailBatchModal() {
+      document.getElementById('email-batch-result').classList.add('hidden')
+      document.getElementById('email-batch-result').textContent = ''
+      document.getElementById('email-test-result').textContent = ''
+      document.getElementById('email-batch-modal').classList.add('open')
+      document.getElementById('btn-email-send').disabled = true
+      document.getElementById('btn-email-dryrun').disabled = true
+
+      const savedTestEmail = localStorage.getItem('prospector-test-email')
+      if (savedTestEmail) {
+        document.getElementById('email-test-to').value = savedTestEmail
+      }
+
+      try {
+        const res = await fetch(`${getEmailBatchApiBase()}/emails/batch-preview`)
+        if (!res.ok) throw new Error('No se pudo cargar la vista previa')
+        const data = await res.json()
+
+        document.getElementById('email-batch-from').textContent =
+          `Desde: ${data.fromName} <${data.fromEmail}>`
+
+        document.getElementById('eb-eligible').textContent = data.eligible ?? 0
+        document.getElementById('eb-skipped-contacted').textContent = data.skippedAlreadyContacted ?? 0
+        document.getElementById('eb-skipped-noemail').textContent = data.skippedNoEmail ?? 0
+
+        const rubroLabels = {
+          gimnasio: 'Gimnasios',
+          inmobiliaria: 'Inmobiliarias',
+          restaurante: 'Restaurantes',
+          hotel: 'Hoteles / complejos / apart',
+          estetica: 'Centros de estética',
+          admin_propiedades: 'Administradores de propiedades',
+          concesionaria: 'Concesionarias',
+          alquiler_autos: 'Alquiler de autos y flotas',
+          seguridad: 'Empresas de seguridad',
+          logistica: 'Logística y distribución',
+          default: 'Otros rubros',
+        }
+        const rubroText = Object.entries(data.byRubro || {})
+          .filter(([, count]) => count > 0)
+          .map(([rubro, count]) => `${rubroLabels[rubro] || rubro}: ${count}`)
+          .join(' · ') || 'Sin leads elegibles'
+        document.getElementById('email-batch-rubros').textContent = rubroText
+
+        const samplesEl = document.getElementById('email-batch-samples')
+        samplesEl.innerHTML = (data.samples || []).length
+          ? data.samples.map((s) => `
+              <div class="email-sample">
+                <span class="email-rubro-tag">${esc(s.rubro)}</span>
+                <strong>${esc(s.businessName)}</strong> → ${esc(s.email)}<br/>
+                <span class="text-muted">Asunto:</span> ${esc(s.subject)}
+              </div>
+            `).join('')
+          : '<div class="text-muted text-xs">No hay leads elegibles para enviar.</div>'
+
+        const canSend = (data.eligible ?? 0) > 0
+        document.getElementById('btn-email-send').disabled = !canSend
+        document.getElementById('btn-email-dryrun').disabled = !canSend
+      } catch (err) {
+        document.getElementById('email-batch-samples').innerHTML =
+          `<div class="text-muted text-xs">Error: ${esc(err.message || 'desconocido')}</div>`
+      }
+    }
+
+    function closeEmailBatchModal(event) {
+      if (event && event.target !== document.getElementById('email-batch-modal')) return
+      document.getElementById('email-batch-modal').classList.remove('open')
+    }
+
+    async function parseApiResponse(res) {
+      const contentType = res.headers.get('content-type') || ''
+      const raw = await res.text()
+      if (!contentType.includes('application/json')) {
+        if (raw.startsWith('<!DOCTYPE') || raw.startsWith('<html')) {
+          throw new Error('El servidor no reconoce la ruta API. Reiniciá el dashboard (npm run dashboard).')
+        }
+        throw new Error(raw.slice(0, 200) || `Error HTTP ${res.status}`)
+      }
+      try {
+        return JSON.parse(raw)
+      } catch {
+        throw new Error('Respuesta inválida del servidor')
+      }
+    }
+
+    async function sendTestEmail() {
+      const to = document.getElementById('email-test-to').value.trim()
+      const rubro = document.getElementById('email-test-rubro').value
+      const resultEl = document.getElementById('email-test-result')
+      const btn = document.getElementById('btn-email-test')
+
+      if (!to) {
+        resultEl.style.color = 'var(--hot)'
+        resultEl.textContent = 'Ingresá tu dirección de email.'
+        return
+      }
+
+      localStorage.setItem('prospector-test-email', to)
+      btn.disabled = true
+      resultEl.style.color = 'var(--muted)'
+      resultEl.textContent = 'Enviando email de prueba...'
+
+      try {
+        const res = await fetch(`${getEmailBatchApiBase()}/emails/send-test`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ to, rubro }),
+        })
+        const data = await parseApiResponse(res)
+
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'No se pudo enviar el email de prueba')
+        }
+
+        resultEl.style.color = 'var(--wa)'
+        resultEl.innerHTML = `✓ Enviado a <strong>${esc(data.to)}</strong> — rubro <strong>${esc(data.rubro)}</strong> (${esc(data.businessName)}). Template v${data.templateRevision ?? '?'}. Revisá tu bandeja (y spam).`
+      } catch (err) {
+        resultEl.style.color = 'var(--hot)'
+        resultEl.textContent = `Error: ${err.message || 'desconocido'}`
+      } finally {
+        btn.disabled = false
+      }
+    }
+
+    async function sendBatchEmails(dryRun) {
+      const filteredOnly = document.getElementById('email-batch-filtered-only').checked
+      let onlyLeadIds
+
+      if (filteredOnly) {
+        onlyLeadIds = filteredLeads
+          .filter((l) => getLeadEmails(l).length > 0 && !l.contactado)
+          .map((l) => l.id)
+        if (onlyLeadIds.length === 0) {
+          alert('No hay leads filtrados con email y sin contactar.')
+          return
+        }
+      }
+
+      const eligibleCount = filteredOnly
+        ? onlyLeadIds.length
+        : Number(document.getElementById('eb-eligible').textContent || 0)
+
+      if (!dryRun) {
+        const ok = confirm(
+          `¿Enviar ${eligibleCount} email(s) desde desarrollos@novaluptech.com?\n\nLos enviados exitosamente se marcarán como contactados.`
+        )
+        if (!ok) return
+      }
+
+      document.getElementById('btn-email-send').disabled = true
+      document.getElementById('btn-email-dryrun').disabled = true
+
+      const resultEl = document.getElementById('email-batch-result')
+      resultEl.classList.remove('hidden')
+      resultEl.style.background = 'var(--surface2)'
+      resultEl.style.border = '1px solid var(--border)'
+      resultEl.textContent = dryRun ? 'Simulando envío...' : 'Enviando emails...'
+
+      try {
+        const res = await fetch(`${getEmailBatchApiBase()}/emails/send-batch`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dryRun, onlyLeadIds }),
+        })
+        const data = await res.json()
+        if (!res.ok) throw new Error(data.error || 'Error en el envío')
+
+        resultEl.style.background = data.failed > 0 ? 'rgba(255,165,2,0.1)' : 'rgba(37,211,102,0.1)'
+        resultEl.style.border = `1px solid ${data.failed > 0 ? 'rgba(255,165,2,0.3)' : 'rgba(37,211,102,0.3)'}`
+        resultEl.innerHTML = dryRun
+          ? `<strong>Simulación completada:</strong> ${data.sent} email(s) listos para enviar.`
+          : `<strong>Enviados:</strong> ${data.sent} · <strong>Fallidos:</strong> ${data.failed} · <strong>Omitidos:</strong> ${data.skipped}`
+
+        if (!dryRun && data.sent > 0) {
+          await refreshLeads()
+          applyFilters()
+        }
+
+        if (!dryRun) await openEmailBatchModal()
+      } catch (err) {
+        resultEl.style.background = 'rgba(255,71,87,0.1)'
+        resultEl.style.border = '1px solid rgba(255,71,87,0.3)'
+        resultEl.textContent = `Error: ${err.message || 'desconocido'}`
+      } finally {
+        document.getElementById('btn-email-send').disabled = false
+        document.getElementById('btn-email-dryrun').disabled = false
+      }
+    }
+
+    // ── API ───────────────────────────────────────────────────────────────────
+    async function refreshDailyContactKpi() {
+      try {
+        const res = await fetch('/api/dashboard/daily-contacts')
+        if (!res.ok) return
+        const kpi = await res.json()
+        updateDailyContactKpi(kpi)
+      } catch {
+        document.getElementById('daily-kpi-meta').textContent = 'No se pudo cargar el KPI diario'
+      }
+    }
+
+    function updateDailyContactKpi(kpi) {
+      const contacted = kpi.contactedToday ?? 0
+      const goal = kpi.goal ?? 300
+      const remaining = kpi.remaining ?? Math.max(0, goal - contacted)
+      const percent = kpi.progressPercent ?? 0
+      const date = kpi.date ?? '—'
+
+      const valueEl = document.getElementById('daily-kpi-value')
+      valueEl.innerHTML = `${contacted}<span> / ${goal}</span>`
+
+      const channels = Object.entries(kpi.byChannel || {})
+        .filter(([, count]) => count > 0)
+        .map(([channel, count]) => `${channel}: ${count}`)
+        .join(' · ')
+
+      const metaEl = document.getElementById('daily-kpi-meta')
+      if (contacted >= goal) {
+        metaEl.innerHTML = `<strong>Meta cumplida</strong> · ${date}${channels ? ` · ${channels}` : ''}`
+      } else {
+        metaEl.innerHTML = `Faltan <strong>${remaining}</strong> para la meta · ${date}${channels ? ` · ${channels}` : ''}`
+      }
+
+      document.getElementById('daily-kpi-percent').textContent = `${percent}%`
+      const progressEl = document.getElementById('daily-kpi-progress')
+      progressEl.style.width = `${Math.min(100, percent)}%`
+      progressEl.classList.toggle('complete', contacted >= goal)
+    }
+
+    async function refreshLeads() {
+      try {
+        const kpiPromise = refreshDailyContactKpi()
+        if (currentModule === 'parrillas') {
+          const [leadsRes, statsRes] = await Promise.all([
+            fetch('/api/leads'),
+            fetch('/api/parrillas/stats')
+          ])
+          allLeads = await leadsRes.json()
+          const stats = await statsRes.json()
+          updateStats(stats, 'parrillas')
+        } else if (currentModule === 'misproductos') {
+          const [leadsRes, statsRes] = await Promise.all([
+            fetch('/api/mis-productos/leads'),
+            fetch('/api/mis-productos/stats')
+          ])
+          allLeads = await leadsRes.json()
+          const stats = await statsRes.json()
+          updateStats(stats, 'misproductos')
+        } else {
+          const [leadsRes, statsRes] = await Promise.all([
+            fetch('/api/software-factory/leads'),
+            fetch('/api/software-factory/stats')
+          ])
+          allLeads = await leadsRes.json()
+          const stats = await statsRes.json()
+          updateStats(stats, 'misproductos')
+        }
+        await kpiPromise
+        applyFilters()
+        document.getElementById('last-updated').textContent = 'Act: ' + new Date().toLocaleTimeString('es-AR')
+      } catch (e) {
+        console.error('Error cargando leads:', e)
+      }
+    }
+
+    async function loadConfig() {
+      try {
+        if (currentModule === 'parrillas') {
+          const res = await fetch('/api/parrillas/config')
+          const cfg = await res.json()
+          parrillasSearches = cfg.searches ?? []
+          document.getElementById('wa-template-parrillas').value = cfg.waTemplate ?? ''
+          renderParrillasSearchesList()
+        } else if (currentModule === 'misproductos') {
+          const res = await fetch('/api/mis-productos/config')
+          const cfg = await res.json()
+          mapsSearches = cfg.mapsSearches ?? []
+          waTemplate = cfg.waTemplate ?? ''
+          document.getElementById('wa-template').value = waTemplate
+          renderSearchesList()
+        } else {
+          const res = await fetch('/api/software-factory/config')
+          sfConfig = await res.json()
+          document.getElementById('wa-template-sf').value = sfConfig.waTemplate ?? ''
+          renderSfConfigLists()
+          renderSfLocationSelect()
+          renderSfZonesPreview()
+        }
+      } catch {}
+    }
+
+    // ── Stats ─────────────────────────────────────────────────────────────────
+    function updateStats(stats, module) {
+      if (module === 'parrillas') {
+        document.getElementById('stat-p-total').textContent = stats.total ?? 0
+        document.getElementById('stat-p-wa').textContent = stats.withWhatsApp ?? 0
+        document.getElementById('stat-p-email').textContent = stats.withEmail ?? 0
+        document.getElementById('stat-p-no-contact').textContent = stats.noContact ?? 0
+      } else {
+        document.getElementById('stat-total').textContent = stats.total
+        document.getElementById('stat-hot').textContent = stats.hot
+        document.getElementById('stat-warm').textContent = stats.warm
+        document.getElementById('stat-score').textContent = stats.avgScore
+        document.getElementById('stat-no-web').textContent = stats.withoutWeb
+        document.getElementById('stat-ig').textContent = stats.withInstagram
+        document.getElementById('stat-wa').textContent = stats.withWhatsapp
+        document.getElementById('stat-email').textContent = stats.withEmail ?? 0
+      }
+    }
+
+    // ── Filters ───────────────────────────────────────────────────────────────
+    function setTempFilter(temp, el) {
+      tempFilter = temp
+      document.querySelectorAll('.filter-chip[id^="chip-"]').forEach(c => {
+        c.className = 'filter-chip'
+      })
+      if (temp === 'all') {
+        el.classList.add('active')
+      } else {
+        el.classList.add(`active-${temp}`)
+      }
+      applyFilters()
+    }
+
+    function applyQuickFilter(filter) {
+      switchView('leads', null)
+      if (currentModule === 'parrillas') {
+        document.getElementById('filter-contact').value =
+          filter === 'wa' ? 'wa'
+            : filter === 'email' ? 'email'
+              : filter === 'no-contact' ? 'no-contact'
+                : filter === 'en-seguimiento' ? 'en-seguimiento'
+                  : ''
+        tempFilter = 'all'
+        document.querySelectorAll('.filter-chip[id^="chip-"]').forEach(c => c.className = 'filter-chip')
+        document.getElementById('chip-all').classList.add('active')
+      } else {
+        if (filter === 'hot') {
+          tempFilter = 'hot'
+          document.querySelectorAll('.filter-chip[id^="chip-"]').forEach(c => c.className = 'filter-chip')
+          document.getElementById('chip-hot').classList.add('active-hot')
+        } else if (filter === 'warm') {
+          tempFilter = 'warm'
+          document.querySelectorAll('.filter-chip[id^="chip-"]').forEach(c => c.className = 'filter-chip')
+          document.getElementById('chip-warm').classList.add('active-warm')
+        } else if (filter === 'no-web') {
+          document.getElementById('filter-contact').value = 'no-web'
+          tempFilter = 'all'
+          document.querySelectorAll('.filter-chip[id^="chip-"]').forEach(c => c.className = 'filter-chip')
+          document.getElementById('chip-all').classList.add('active')
+        } else if (filter === 'has-wa') {
+          document.getElementById('filter-contact').value = 'wa'
+          tempFilter = 'all'
+          document.querySelectorAll('.filter-chip[id^="chip-"]').forEach(c => c.className = 'filter-chip')
+          document.getElementById('chip-all').classList.add('active')
+        } else if (filter === 'has-email') {
+          document.getElementById('filter-contact').value = 'email'
+          tempFilter = 'all'
+          document.querySelectorAll('.filter-chip[id^="chip-"]').forEach(c => c.className = 'filter-chip')
+          document.getElementById('chip-all').classList.add('active')
+        } else if (filter === 'en-seguimiento') {
+          document.getElementById('filter-contact').value = 'en-seguimiento'
+          tempFilter = 'all'
+          document.querySelectorAll('.filter-chip[id^="chip-"]').forEach(c => c.className = 'filter-chip')
+          document.getElementById('chip-all').classList.add('active')
+        }
+      }
+      document.getElementById('nav-en-seguimiento')?.classList.toggle('active', filter === 'en-seguimiento')
+      applyFilters()
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('search-input').value.toLowerCase().trim()
+      const contactFilter = document.getElementById('filter-contact').value
+      const sortVal = document.getElementById('sort-select').value
+
+      let leads = [...allLeads]
+
+      if (currentModule === 'parrillas') {
+        if (query) {
+          leads = leads.filter(l =>
+            (l.name || '').toLowerCase().includes(query) ||
+            (l.category || '').toLowerCase().includes(query) ||
+            (l.city || '').toLowerCase().includes(query) ||
+            (l.address || '').toLowerCase().includes(query)
+          )
+        }
+        switch (contactFilter) {
+          case 'wa': leads = leads.filter(l => l.preferredChannel === 'whatsapp'); break
+          case 'email': leads = leads.filter(l => getLeadEmails(l).length > 0); break
+          case 'no-contact': leads = leads.filter(l => l.preferredChannel === 'none'); break
+          case 'en-seguimiento': leads = leads.filter(l => l.enSeguimiento); break
+        }
+        const [sf, sd] = sortVal.includes('-') ? sortVal.split('-') : ['name', 'asc']
+        leads.sort((a, b) => {
+          const aVal = (a.name || a.businessName || '').toString()
+          const bVal = (b.name || b.businessName || '').toString()
+          return sd === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal)
+        })
+      } else {
+        if (tempFilter !== 'all') {
+          leads = leads.filter(l => l.leadTemperature === tempFilter)
+        }
+        if (query) {
+          leads = leads.filter(l =>
+            l.businessName?.toLowerCase().includes(query) ||
+            l.category?.toLowerCase().includes(query) ||
+            l.city?.toLowerCase().includes(query) ||
+            l.address?.toLowerCase().includes(query)
+          )
+        }
+        switch (contactFilter) {
+          case 'wa': leads = leads.filter(l => l.hasWhatsapp); break
+          case 'email': leads = leads.filter(l => getLeadEmails(l).length > 0); break
+          case 'ig': leads = leads.filter(l => l.hasInstagram); break
+          case 'web': leads = leads.filter(l => l.hasWebsite); break
+          case 'no-web': leads = leads.filter(l => !l.hasWebsite); break
+          case 'contactado': leads = leads.filter(l => l.contactado); break
+          case 'no-contactado': leads = leads.filter(l => !l.contactado); break
+          case 'en-seguimiento': leads = leads.filter(l => l.enSeguimiento); break
+        }
+        const [sf, sd] = sortVal.includes('-') ? sortVal.split('-') : [sortVal, 'desc']
+        leads.sort((a, b) => {
+          const aVal = a[sf] ?? (sf === 'businessName' ? '' : 0)
+          const bVal = b[sf] ?? (sf === 'businessName' ? '' : 0)
+          if (typeof aVal === 'string') {
+            return sd === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal)
+          }
+          return sd === 'asc' ? aVal - bVal : bVal - aVal
+        })
+      }
+
+      filteredLeads = leads
+      renderTable(leads)
+      document.getElementById('results-shown').textContent = leads.length
+      document.getElementById('results-total').textContent = allLeads.length
+      document.getElementById('nav-en-seguimiento')?.classList.toggle('active', contactFilter === 'en-seguimiento')
+    }
+
+    // ── Table Render ──────────────────────────────────────────────────────────
+    function renderTable(leads) {
+      const thead = document.getElementById('leads-thead')
+      const tbody = document.getElementById('leads-tbody')
+      const table = document.getElementById('leads-table')
+      const empty = document.getElementById('empty-state')
+
+      if (leads.length === 0) {
+        table.classList.add('hidden')
+        empty.classList.remove('hidden')
+        return
+      }
+
+      table.classList.remove('hidden')
+      empty.classList.add('hidden')
+
+      if (currentModule === 'parrillas') {
+        thead.innerHTML = '<tr><th onclick="toggleSortParrillas(\'name\')">Negocio</th><th>Ciudad</th><th>Categoría</th><th>Canal</th><th>Contacto</th><th>Acciones</th></tr>'
+        tbody.innerHTML = leads.map((lead) => {
+          const id = lead.placeId || lead.id
+          const name = lead.name || lead.businessName
+          const channel = lead.preferredChannel || 'none'
+          const channelLabel = channel === 'whatsapp' ? 'WhatsApp' : channel === 'email' ? 'Email' : 'Sin contacto'
+          return `
+        <tr onclick="openLead('${esc(id)}')">
+          <td>
+            <span class="biz-name">${esc(name)}${lead.enSeguimiento ? '<span class="seguimiento-badge">Seguimiento</span>' : ''}</span>
+            <span class="biz-category">${esc(lead.category ?? '—')}</span>
+          </td>
+          <td><span class="addr-text">${esc(lead.city ?? '—')}</span></td>
+          <td><span class="addr-text">${esc(lead.category ?? '—')}</span></td>
+          <td><span class="temp-badge cold">${channelLabel}</span></td>
+          <td>
+            <div class="contact-icons">
+              ${lead.preferredChannel === 'whatsapp' && lead.waLink
+                ? `<a class="contact-icon wa" href="${esc(lead.waLink)}" target="_blank" onclick="ev(event)">${svgWa()}</a>`
+                : `<span class="contact-icon wa disabled">${svgWa()}</span>`}
+              ${getLeadEmails(lead).length
+                ? `<a class="contact-icon email" href="mailto:${esc(getLeadEmails(lead)[0])}" onclick="ev(event)">${svgEmail()}</a>`
+                : `<span class="contact-icon email disabled">${svgEmail()}</span>`}
+              ${lead.mapsUrl ? `<a class="contact-icon maps" href="${esc(lead.mapsUrl)}" target="_blank" onclick="ev(event)">${svgMaps()}</a>` : ''}
+            </div>
+          </td>
+          <td><button class="btn btn-ghost btn-xs" onclick="openLead('${esc(id)}'); ev(event)">Ver</button></td>
+        </tr>`
+        }).join('')
+      } else {
+        thead.innerHTML = '<tr><th onclick="toggleSort(\'businessName\')">Negocio</th><th onclick="toggleSort(\'city\')">Ciudad</th><th>Dueño/Fundador</th><th onclick="toggleSort(\'leadScore\')">Score</th><th>Temp.</th><th>Contactado</th><th>Seguimiento</th><th onclick="toggleSort(\'reviewCount\')">Reseñas</th><th>Contacto</th><th>Acciones</th></tr>'
+        tbody.innerHTML = leads.map((lead) => `
+        <tr onclick="openLead('${lead.id}')">
+          <td>
+            <span class="biz-name">${esc(lead.businessName)}${lead.enSeguimiento ? '<span class="seguimiento-badge">Seguimiento</span>' : ''}</span>
+            <span class="biz-category">${esc(lead.category ?? lead.searchCategory ?? '—')}</span>
+          </td>
+          <td><span class="addr-text">${esc(lead.city ?? lead.address ?? '—')}</span></td>
+          <td><span class="addr-text">${esc(formatOwnerCell(lead.owner))}</span></td>
+          <td>
+            <div class="score-wrap">
+              <div class="score-bar-outer">
+                <div class="score-bar-inner" style="width:${lead.leadScore}%;background:${scoreColor(lead.leadScore)}"></div>
+              </div>
+              <span class="score-val" style="color:${scoreColor(lead.leadScore)}">${lead.leadScore}</span>
+            </div>
+          </td>
+          <td>${tempBadge(lead.leadTemperature)}</td>
+          <td>${lead.contactado ? '<span class="temp-badge warm">Sí</span>' : '<span class="temp-badge cold">No</span>'}</td>
+          <td>${lead.enSeguimiento ? '<span class="temp-badge warm">Sí</span>' : '<span class="temp-badge cold">No</span>'}</td>
+          <td>
+            <div class="rating-wrap">
+              ${lead.rating ? `<span class="rating-val">${lead.rating.toFixed(1)}</span>` : ''}
+              ${lead.reviewCount ? `<span class="rating-count">(${lead.reviewCount})</span>` : '<span class="text-muted text-xs">—</span>'}
+            </div>
+          </td>
+          <td>
+            <div class="contact-icons">
+              ${getLeadWhatsAppUrl(lead) ? `<a class="contact-icon wa" href="${esc(getLeadWhatsAppUrl(lead))}" target="_blank" onclick="ev(event)">${svgWa()}</a>` : `<span class="contact-icon wa disabled">${svgWa()}</span>`}
+              ${getLeadEmails(lead).length ? `<a class="contact-icon email" href="mailto:${esc(getLeadEmails(lead)[0])}" onclick="ev(event)">${svgEmail()}</a>` : `<span class="contact-icon email disabled">${svgEmail()}</span>`}
+              ${lead.hasInstagram ? `<a class="contact-icon ig" href="${esc(lead.instagramUrl ?? '#')}" target="_blank" onclick="ev(event)">${svgIg()}</a>` : `<span class="contact-icon ig disabled">${svgIg()}</span>`}
+              ${lead.hasWebsite ? `<a class="contact-icon web" href="${esc(ensureAbsoluteUrl(lead.website))}" target="_blank" onclick="ev(event)">${svgWeb()}</a>` : `<span class="contact-icon web disabled">${svgWeb()}</span>`}
+              <a class="contact-icon maps" href="${esc(lead.googleMapsUrl ?? '#')}" target="_blank" onclick="ev(event)">${svgMaps()}</a>
+            </div>
+          </td>
+          <td><button class="btn btn-ghost btn-xs" onclick="openLead('${lead.id}'); ev(event)">Ver</button></td>
+        </tr>
+      `).join('')
+      }
+    }
+
+    function toggleSortParrillas(field) {
+      document.getElementById('sort-select').value = field + '-asc'
+      applyFilters()
+    }
+
+    // ── Lead Drawer ───────────────────────────────────────────────────────────
+    function openLead(idOrPlaceId) {
+      const lead = currentModule === 'parrillas'
+        ? allLeads.find(l => (l.placeId || l.id) === idOrPlaceId)
+        : allLeads.find(l => l.id === idOrPlaceId)
+      if (!lead) return
+      currentLead = lead
+
+      const isParrillas = currentModule === 'parrillas'
+      const name = lead.name || lead.businessName
+      document.getElementById('d-name').textContent = name
+      document.getElementById('d-category').textContent = lead.category ?? '—'
+
+      const scoreBlock = document.getElementById('d-score-block')
+      const reasonsSection = document.getElementById('d-reasons-section')
+      if (isParrillas) {
+        scoreBlock.style.display = 'none'
+        reasonsSection.style.display = 'none'
+      } else {
+        scoreBlock.style.display = 'flex'
+        reasonsSection.style.display = 'block'
+        const circle = document.getElementById('d-score-circle')
+        circle.textContent = lead.leadScore
+        circle.style.background = scoreColorBg(lead.leadScore)
+        circle.style.color = scoreColor(lead.leadScore)
+        circle.style.border = `2px solid ${scoreColor(lead.leadScore)}40`
+        document.getElementById('d-temp-badge').innerHTML = tempBadge(lead.leadTemperature)
+        const reasonsEl = document.getElementById('d-reasons')
+        reasonsEl.innerHTML = (lead.opportunityReason ?? []).map(r =>
+          `<span class="reason-tag">${formatReason(r)}</span>`
+        ).join('') || '<span class="text-muted text-xs">Sin razones detectadas</span>'
+      }
+
+      const ownerPrimary = lead.owner?.primary ?? lead.owner?.contacts?.[0]
+
+      // Contacto
+      const contactEl = document.getElementById('d-contact-actions')
+      if (isParrillas) {
+        contactEl.innerHTML = `
+          ${lead.preferredChannel === 'whatsapp' && lead.waLink
+            ? `<a href="${esc(lead.waLink)}" target="_blank" class="btn btn-wa">${svgWaFull()} WhatsApp</a>`
+            : ''}
+          ${lead.emails?.length ? `<a href="mailto:${esc(getLeadEmails(lead)[0])}" class="btn btn-web">Email</a>` : ''}
+          ${lead.mapsUrl ? `<a href="${esc(lead.mapsUrl)}" target="_blank" class="btn btn-ghost">Ver en Maps</a>` : ''}
+        `
+      } else {
+        contactEl.innerHTML = `
+          ${getLeadWhatsAppUrl(lead) ? `<a href="${esc(getLeadWhatsAppUrl(lead))}" target="_blank" class="btn btn-wa">${svgWaFull()} WhatsApp</a>` : `<span class="btn btn-wa" style="opacity:0.3;cursor:not-allowed">${svgWaFull()} WhatsApp</span>`}
+          ${getLeadEmails(lead).map((email) => `<a href="mailto:${esc(email)}" class="btn btn-web">${svgEmailFull()} ${esc(email)}</a>`).join('')}
+          ${lead.hasInstagram ? `<a href="${esc(lead.instagramUrl ?? '#')}" target="_blank" class="btn btn-ig">${svgIgFull()} Instagram</a>` : `<span class="btn btn-ig" style="opacity:0.3;cursor:not-allowed">${svgIgFull()} Instagram</span>`}
+          ${ownerPrimary?.email && !getLeadEmails(lead).includes(ownerPrimary.email) ? `<a href="mailto:${esc(ownerPrimary.email)}" class="btn btn-web">Email dueño</a>` : ''}
+          ${lead.hasWebsite ? `<a href="${esc(ensureAbsoluteUrl(lead.website))}" target="_blank" class="btn btn-web" style="grid-column:1/-1">${svgWebFull()} Sitio Web</a>` : ''}
+        `
+      }
+
+      renderContactMessageSection(lead, isParrillas)
+
+      // Info
+      document.getElementById('d-address').textContent = lead.address ?? '—'
+      const leadEmails = getLeadEmails(lead)
+      document.getElementById('d-email').innerHTML = leadEmails.length
+        ? leadEmails.map((email) => `<a href="mailto:${esc(email)}">${esc(email)}</a>`).join('<br>')
+        : '—'
+
+      const ownerRow = document.getElementById('d-owner-row')
+      const ownerEl = document.getElementById('d-owner')
+      if (ownerPrimary && (ownerPrimary.name || ownerPrimary.email || ownerPrimary.phone)) {
+        const ownerParts = []
+        if (ownerPrimary.name) ownerParts.push(esc(ownerPrimary.name))
+        if (ownerPrimary.role) ownerParts.push(`<span class="text-muted">(${esc(ownerPrimary.role)})</span>`)
+        if (ownerPrimary.email) ownerParts.push(`<a href="mailto:${esc(ownerPrimary.email)}">${esc(ownerPrimary.email)}</a>`)
+        if (ownerPrimary.phone) ownerParts.push(esc(ownerPrimary.phone))
+        if (ownerPrimary.linkedinUrl) ownerParts.push(`<a href="${esc(ownerPrimary.linkedinUrl)}" target="_blank">LinkedIn</a>`)
+        ownerEl.innerHTML = ownerParts.join('<br>')
+        ownerRow.style.display = 'flex'
+      } else {
+        ownerEl.textContent = '—'
+        ownerRow.style.display = 'none'
+      }
+
+      document.getElementById('d-phone').textContent = lead.phone ?? '—'
+      document.getElementById('d-website').innerHTML = lead.website ? `<a href="${esc(ensureAbsoluteUrl(lead.website))}" target="_blank">${esc(lead.website)}</a>` : '—'
+      document.getElementById('d-instagram').innerHTML = lead.instagramUrl ? `<a href="${esc(lead.instagramUrl)}" target="_blank">${esc(lead.instagramUrl)}</a>` : '—'
+      document.getElementById('d-rating').textContent = lead.rating ? `${lead.rating} ★` : '—'
+      document.getElementById('d-reviews').textContent = (lead.reviewCount ?? lead.totalReviews) ? `${lead.reviewCount ?? lead.totalReviews} reseñas` : '—'
+      if (lead.description) {
+        document.getElementById('d-description').textContent = lead.description
+        document.getElementById('d-description-row').style.display = 'flex'
+      } else {
+        document.getElementById('d-description-row').style.display = 'none'
+      }
+
+      const digitalFlags = document.getElementById('d-digital-flags')
+      if (isParrillas) {
+        digitalFlags.innerHTML = ''
+      } else {
+        const wa = lead.websiteAnalysis
+        const flags = [
+          { label: 'Tiene web', val: lead.hasWebsite },
+          { label: 'Instagram', val: lead.hasInstagram },
+          { label: 'WhatsApp', val: lead.hasWhatsapp },
+          { label: 'E-commerce', val: lead.hasEcommerce },
+          { label: 'Catálogo', val: lead.hasCatalog },
+          { label: 'Carrito', val: wa?.hasCart },
+          { label: 'Branding débil', val: lead.brandingWeakLikely, inverted: true },
+          { label: 'Vende por WA', val: lead.sellsViaWhatsappLikely, inverted: true },
+          { label: 'Solo landing', val: wa?.isLandingOnly, inverted: true },
+          { label: 'Web desact.', val: wa?.seemsOutdated, inverted: true },
+        ]
+        digitalFlags.innerHTML = flags
+          .filter(f => f.val !== undefined && f.val !== null)
+          .map(f => {
+            const ok = f.inverted ? !f.val : f.val
+            return `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;background:${ok ? 'rgba(0,212,160,0.1)' : 'rgba(255,71,87,0.08)'};color:${ok ? 'var(--green)' : 'var(--hot)'};border:1px solid ${ok ? 'rgba(0,212,160,0.2)' : 'rgba(255,71,87,0.2)'}">${ok ? '✓' : '✗'} ${f.label}</span>`
+          }).join('')
+      }
+
+      document.getElementById('d-maps-link').href = (lead.googleMapsUrl || lead.mapsUrl) ?? '#'
+      const contactBtn = document.getElementById('d-toggle-contactado-btn')
+      if (contactBtn) {
+        contactBtn.textContent = lead.contactado ? 'Desmarcar contactado' : 'Marcar contactado'
+        contactBtn.style.display = isParrillas ? 'none' : 'inline-flex'
+      }
+      const seguimientoBtn = document.getElementById('d-toggle-seguimiento-btn')
+      if (seguimientoBtn) {
+        seguimientoBtn.textContent = lead.enSeguimiento ? 'Dejar de seguir' : 'Seguir'
+        seguimientoBtn.classList.toggle('active', !!lead.enSeguimiento)
+      }
+      document.getElementById('d-delete-btn').onclick = () => deleteLead(isParrillas ? lead.placeId : lead.id)
+
+      document.getElementById('lead-modal').classList.add('open')
+    }
+
+    function closeModal() {
+      document.getElementById('lead-modal').classList.remove('open')
+      currentLead = null
+    }
+
+    function closeDrawer(event) {
+      if (event.target === document.getElementById('lead-modal')) closeModal()
+    }
+
+    async function deleteLead(id) {
+      if (!confirm('¿Eliminar este lead permanentemente?')) return
+      try {
+        const url = currentModule === 'parrillas'
+          ? `/api/leads/${id}`
+          : currentModule === 'misproductos'
+            ? `/api/mis-productos/leads/${id}`
+            : `/api/software-factory/leads/${id}`
+        await fetch(url, { method: 'DELETE' })
+        allLeads = currentModule === 'parrillas'
+          ? allLeads.filter(l => l.placeId !== id)
+          : allLeads.filter(l => l.id !== id)
+        closeModal()
+        applyFilters()
+      } catch (e) {
+        alert('Error eliminando lead')
+      }
+    }
+
+    async function toggleSeguimiento() {
+      if (!currentLead) return
+      const next = !currentLead.enSeguimiento
+      let url
+      if (currentModule === 'parrillas') {
+        const id = currentLead.placeId || currentLead.id
+        url = `/api/leads/${id}/seguimiento`
+      } else if (currentModule === 'softwarefactory') {
+        url = `/api/software-factory/leads/${currentLead.id}/seguimiento`
+      } else {
+        url = `/api/mis-productos/leads/${currentLead.id}/seguimiento`
+      }
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enSeguimiento: next }),
+      })
+      if (!res.ok) return alert('No se pudo actualizar el seguimiento')
+      const data = await res.json()
+      const updated = data.lead || { enSeguimiento: next }
+      currentLead.enSeguimiento = updated.enSeguimiento ?? next
+      const idx = currentModule === 'parrillas'
+        ? allLeads.findIndex(l => (l.placeId || l.id) === (currentLead.placeId || currentLead.id))
+        : allLeads.findIndex(l => l.id === currentLead.id)
+      if (idx >= 0) allLeads[idx].enSeguimiento = currentLead.enSeguimiento
+      openLead(currentModule === 'parrillas' ? (currentLead.placeId || currentLead.id) : currentLead.id)
+      applyFilters()
+    }
+
+    async function toggleContactado() {
+      if (!currentLead?.id) return
+      const next = !currentLead.contactado
+      const base = currentModule === 'softwarefactory'
+        ? '/api/software-factory/leads'
+        : '/api/mis-productos/leads'
+      const url = currentModule === 'softwarefactory'
+        ? `${base}/${currentLead.id}/contactado`
+        : `${base}/${currentLead.id}`
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contactado: next }),
+      })
+      if (!res.ok) return alert('No se pudo actualizar contactado')
+      currentLead.contactado = next
+      const idx = allLeads.findIndex(l => l.id === currentLead.id)
+      if (idx >= 0) allLeads[idx].contactado = next
+      openLead(currentLead.id)
+      applyFilters()
+      refreshDailyContactKpi()
+    }
+
+    // ── Mensaje de contacto ───────────────────────────────────────────────────
+    function hasLeadInstagram(lead) {
+      const url = (lead?.instagramUrl || '').trim()
+      if (!url || url === 'https://instagram.com/' || url === 'https://www.instagram.com/') return false
+      return !!(lead?.hasInstagram || url)
+    }
+
+    function getLeadContactMessage(lead, isParrillas) {
+      if (isParrillas) return lead.waPreparedMessage || ''
+      return buildWaMessage(lead)
+    }
+
+    function getLeadWhatsAppLink(lead, isParrillas) {
+      const resolved = getLeadWhatsAppUrl(lead)
+      if (resolved) return resolved
+      if (isParrillas && lead.preferredChannel === 'whatsapp' && lead.waLink) return lead.waLink
+      return null
+    }
+
+    function renderContactMessageSection(lead, isParrillas) {
+      const waSection = document.getElementById('d-wa-section')
+      const titleEl = document.getElementById('d-wa-section-title')
+      const hintEl = document.getElementById('d-wa-section-hint')
+      const sendBtn = document.getElementById('d-wa-send-btn')
+      const igBtn = document.getElementById('d-wa-ig-btn')
+
+      const message = getLeadContactMessage(lead, isParrillas).trim()
+      const waUrl = getLeadWhatsAppLink(lead, isParrillas)
+      const hasIg = hasLeadInstagram(lead)
+      const igUrl = (lead.instagramUrl || '').trim()
+
+      const shouldShow = !!message && (waUrl || hasIg || (isParrillas && !!lead.waPreparedMessage))
+      if (!shouldShow) {
+        waSection.style.display = 'none'
+        return
+      }
+
+      document.getElementById('d-wa-message').value = message
+      waSection.style.display = 'block'
+
+      if (waUrl && hasIg) {
+        titleEl.textContent = 'Mensaje de contacto'
+        hintEl.style.display = 'none'
+      } else if (waUrl) {
+        titleEl.textContent = 'Mensaje semi-automático WhatsApp'
+        hintEl.style.display = 'none'
+      } else if (hasIg) {
+        titleEl.textContent = 'Mensaje para Instagram'
+        hintEl.textContent = 'Sin WhatsApp disponible. Copiá el mensaje y envialo por DM de Instagram.'
+        hintEl.style.display = 'block'
+      } else {
+        titleEl.textContent = 'Mensaje de contacto'
+        hintEl.style.display = 'none'
+      }
+
+      sendBtn.style.display = waUrl ? 'inline-flex' : 'none'
+
+      if (hasIg && igUrl) {
+        igBtn.href = igUrl
+        igBtn.style.display = 'inline-flex'
+      } else {
+        igBtn.style.display = 'none'
+      }
+    }
+
+    function buildWaMessage(lead) {
+      const templateEl = currentModule === 'softwarefactory'
+        ? document.getElementById('wa-template-sf')
+        : document.getElementById('wa-template')
+      const defaultTemplate = currentModule === 'softwarefactory'
+        ? `Hola {{nombre}}! Vi su negocio en Google y quería contarles sobre nuestros servicios de desarrollo de software a medida.`
+        : `Hola {{nombre}}! Vi tu negocio en Google y quería contarte sobre Mis Productos, una plataforma que te ayuda a crear tu catálogo online y tienda para vender tus productos. ¿Te interesa? ¡Es fácil de usar y sin comisiones!`
+      const template = templateEl?.value || defaultTemplate
+      return template.replace(/\{\{nombre\}\}/g, lead.businessName)
+    }
+
+    function sanitizeMessageForWhatsAppUrl(message) {
+      try {
+        return String(message || '')
+          .normalize('NFC')
+          .replace(/\p{Extended_Pictographic}/gu, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim()
+      } catch {
+        return String(message || '')
+          .replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim()
+      }
+    }
+
+    function buildWhatsAppMessageUrl(lead, message) {
+      const base = resolveWhatsAppUrl(lead?.whatsappUrl || lead?.waLink, lead?.phone, lead?.phones || [])
+      if (!base) return null
+      const digits = String(base).match(/wa\.me\/(\d+)/i)?.[1]
+      if (!digits) return base
+
+      const trimmed = String(message || '').trim()
+      const chatUrl = `https://wa.me/${digits}`
+      if (!trimmed) return chatUrl
+
+      const urlSafe = sanitizeMessageForWhatsAppUrl(trimmed)
+      if (!urlSafe) return chatUrl
+
+      return `${chatUrl}?text=${encodeWhatsAppText(urlSafe)}`
+    }
+
+    function openWaMessage() {
+      const lead = currentLead
+      const msg = document.getElementById('d-wa-message').value
+      const waUrl = buildWhatsAppMessageUrl(lead, msg)
+      if (!waUrl) return
+      window.open(waUrl, '_blank')
+    }
+
+    function copyWaMessage(evt) {
+      const msg = document.getElementById('d-wa-message').value
+      navigator.clipboard.writeText(msg).then(() => {
+        const btn = evt?.target
+        if (!btn) return
+        const prev = btn.textContent
+        btn.textContent = '¡Copiado!'
+        setTimeout(() => { btn.textContent = prev }, 1500)
+      })
+    }
+
+    // ── Scraper ───────────────────────────────────────────────────────────────
+    function renderSearchesList() {
+      const el = document.getElementById('searches-list')
+      if (mapsSearches.length === 0) {
+        el.innerHTML = `<div class="text-muted text-xs" style="padding:8px 0">No hay búsquedas configuradas. Agrega al menos una.</div>`
+        return
+      }
+      el.innerHTML = mapsSearches.map((s, i) => `
+        <div class="search-item">
+          <span class="search-item-query">${esc(s.query)}</span>
+          <span class="search-item-max">${s.maxResults ?? 20} resultados</span>
+          ${s.city ? `<span class="text-xs text-muted">${esc(s.city)}</span>` : ''}
+          <button class="btn btn-danger btn-xs" onclick="removeSearch(${i});ev(event)">×</button>
+        </div>
+      `).join('')
+    }
+
+    function openAddSearch() {
+      document.getElementById('add-search-modal').style.display = 'block'
+    }
+    function closeAddSearch() {
+      document.getElementById('add-search-modal').style.display = 'none'
+    }
+
+    async function saveSearch() {
+      const query = document.getElementById('new-search-query').value.trim()
+      if (!query) return alert('El query es requerido')
+      const maxResults = parseInt(document.getElementById('new-search-max').value) || 20
+      const city = document.getElementById('new-search-city').value.trim() || undefined
+      const negRaw = document.getElementById('new-search-neg').value.trim()
+      const negativeKeywords = negRaw ? negRaw.split(',').map(s => s.trim()).filter(Boolean) : undefined
+
+      mapsSearches.push({ query, maxResults, city, negativeKeywords })
+      await saveMapsConfig()
+      renderSearchesList()
+      closeAddSearch()
+      document.getElementById('new-search-query').value = ''
+      document.getElementById('new-search-neg').value = ''
+    }
+
+    async function removeSearch(i) {
+      mapsSearches.splice(i, 1)
+      await saveMapsConfig()
+      renderSearchesList()
+    }
+
+    async function saveMapsConfig() {
+      await fetch('/api/mis-productos/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mapsSearches })
+      })
+    }
+
+    async function saveWaTemplate() {
+      waTemplate = document.getElementById('wa-template').value
+      await fetch('/api/mis-productos/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mapsSearches, waTemplate })
+      })
+      alert('Plantilla guardada ✓')
+    }
+
+    // ── Parrillas: búsquedas y scraper ────────────────────────────────────────
+    function renderParrillasSearchesList() {
+      const el = document.getElementById('parrillas-searches-list')
+      if (!parrillasSearches.length) {
+        el.innerHTML = '<div class="text-muted text-xs" style="padding:8px 0">No hay búsquedas. Agrega keyword + ubicación.</div>'
+        return
+      }
+      el.innerHTML = parrillasSearches.map((s, i) => `
+        <div class="search-item">
+          <span class="search-item-query">${esc(s.keyword)} — ${esc(s.location)}</span>
+          <button class="btn btn-danger btn-xs" onclick="removeParrillasSearch(${i});ev(event)">×</button>
+        </div>
+      `).join('')
+    }
+
+    function openAddParrillasSearch() {
+      document.getElementById('add-parrillas-search-modal').style.display = 'block'
+    }
+    function closeAddParrillasSearch() {
+      document.getElementById('add-parrillas-search-modal').style.display = 'none'
+    }
+
+    async function saveParrillasSearch() {
+      const keyword = document.getElementById('new-parrillas-keyword').value.trim()
+      const location = document.getElementById('new-parrillas-location').value.trim()
+      if (!keyword || !location) return alert('Keyword y ubicación son requeridos')
+      parrillasSearches.push({ keyword, location })
+      await fetch('/api/parrillas/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ searches: parrillasSearches, waTemplate: document.getElementById('wa-template-parrillas').value || '' })
+      })
+      renderParrillasSearchesList()
+      closeAddParrillasSearch()
+      document.getElementById('new-parrillas-keyword').value = ''
+      document.getElementById('new-parrillas-location').value = ''
+    }
+
+    async function removeParrillasSearch(i) {
+      parrillasSearches.splice(i, 1)
+      const wa = document.getElementById('wa-template-parrillas').value
+      await fetch('/api/parrillas/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ searches: parrillasSearches, waTemplate: wa })
+      })
+      renderParrillasSearchesList()
+    }
+
+    async function saveParrillasWaTemplate() {
+      const waTemplateP = document.getElementById('wa-template-parrillas').value
+      await fetch('/api/parrillas/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ searches: parrillasSearches, waTemplate: waTemplateP })
+      })
+      alert('Plantilla Parrillas guardada ✓')
+    }
+
+    function runParrillasScraper() {
+      if (parrillasScraperEventSource) parrillasScraperEventSource.close()
+      const logEl = document.getElementById('parrillas-log-terminal')
+      const logWrap = document.getElementById('parrillas-log-wrap')
+      const btnRun = document.getElementById('btn-run-parrillas-scraper')
+      const btnStop = document.getElementById('btn-stop-parrillas-scraper')
+      const logStatus = document.getElementById('parrillas-log-status')
+      logEl.innerHTML = ''
+      logWrap.style.display = 'block'
+      btnRun.disabled = true
+      btnStop.style.display = 'inline-flex'
+      logStatus.textContent = 'Ejecutando descubrimiento...'
+      parrillasScraperEventSource = new EventSource('/api/parrillas/scrape')
+      parrillasScraperEventSource.onmessage = (e) => {
+        const data = JSON.parse(e.data)
+        if (data.type === 'log') {
+          const line = document.createElement('div')
+          line.textContent = data.msg.trim()
+          logEl.appendChild(line)
+          logEl.scrollTop = logEl.scrollHeight
+        } else if (data.type === 'done') {
+          parrillasScraperEventSource.close()
+          parrillasScraperEventSource = null
+          btnRun.disabled = false
+          btnStop.style.display = 'none'
+          logStatus.textContent = data.code === 0 ? '✅ Completado' : '❌ Error'
+          refreshLeads()
+        }
+      }
+      parrillasScraperEventSource.onerror = () => {
+        btnRun.disabled = false
+        btnStop.style.display = 'none'
+        logStatus.textContent = '❌ Error de conexión'
+        parrillasScraperEventSource?.close()
+        parrillasScraperEventSource = null
+      }
+    }
+
+    function stopParrillasScraper() {
+      parrillasScraperEventSource?.close()
+      parrillasScraperEventSource = null
+      document.getElementById('btn-run-parrillas-scraper').disabled = false
+      document.getElementById('btn-stop-parrillas-scraper').style.display = 'none'
+      document.getElementById('parrillas-log-status').textContent = '⏹ Detenido'
+    }
+
+    function clearParrillasLog() {
+      document.getElementById('parrillas-log-terminal').innerHTML = ''
+    }
+
+    function runScraper() {
+      if (scraperEventSource) scraperEventSource.close()
+
+      const discoverySource = document.getElementById('opt-discovery-source').value || 'maps'
+      const skipEnrichment = document.getElementById('opt-skip-enrichment').checked
+      const skipWebAnalysis = document.getElementById('opt-skip-web-analysis').checked
+      const enrichmentSource = document.getElementById('opt-enrichment-source').value || 'google'
+
+      const params = new URLSearchParams({
+        discoverySource,
+        skipEnrichment: skipEnrichment.toString(),
+        skipWebAnalysis: skipWebAnalysis.toString(),
+        enrichmentSource,
+      })
+
+      const logEl = document.getElementById('log-terminal')
+      const logWrap = document.getElementById('scraper-log-wrap')
+      const btnRun = document.getElementById('btn-run-scraper')
+      const btnStop = document.getElementById('btn-stop-scraper')
+      const logStatus = document.getElementById('log-status')
+      const pulse = document.getElementById('log-pulse')
+
+      logEl.innerHTML = ''
+      logWrap.style.display = 'block'
+      btnRun.disabled = true
+      btnStop.style.display = 'inline-flex'
+      logStatus.textContent = 'Ejecutando scraper...'
+      pulse.style.display = 'inline-block'
+
+      scraperEventSource = new EventSource(`/api/mis-productos/scrape?${params}`)
+
+      scraperEventSource.onmessage = (e) => {
+        const data = JSON.parse(e.data)
+        if (data.type === 'log') {
+          const line = document.createElement('div')
+          const msg = data.msg.trim()
+          if (msg.includes('ERROR') || msg.includes('error')) line.className = 'log-err'
+          else if (msg.includes('INFO') || msg.includes('✅')) line.className = 'log-info'
+          line.textContent = msg
+          logEl.appendChild(line)
+          logEl.scrollTop = logEl.scrollHeight
+        } else if (data.type === 'done') {
+          scraperEventSource.close()
+          scraperEventSource = null
+          btnRun.disabled = false
+          btnStop.style.display = 'none'
+          pulse.style.display = 'none'
+          logStatus.textContent = data.code === 0
+            ? '✅ Scraping completado exitosamente'
+            : '❌ Scraping terminó con errores'
+          refreshLeads()
+        }
+      }
+
+      scraperEventSource.onerror = () => {
+        btnRun.disabled = false
+        btnStop.style.display = 'none'
+        pulse.style.display = 'none'
+        logStatus.textContent = '❌ Error de conexión'
+        scraperEventSource?.close()
+        scraperEventSource = null
+      }
+    }
+
+    function stopScraper() {
+      scraperEventSource?.close()
+      scraperEventSource = null
+      document.getElementById('btn-run-scraper').disabled = false
+      document.getElementById('btn-stop-scraper').style.display = 'none'
+      document.getElementById('log-pulse').style.display = 'none'
+      document.getElementById('log-status').textContent = '⏹ Detenido manualmente'
+    }
+
+    function clearLog() {
+      document.getElementById('log-terminal').innerHTML = ''
+    }
+
+    function toggleEnrichmentOptions() {
+      const discovery = document.getElementById('opt-discovery-source')?.value
+      const mapsOnly = document.getElementById('opts-maps-only')
+      const hint = document.getElementById('scraper-origin-hint')
+      if (mapsOnly) mapsOnly.style.display = discovery === 'instagram' ? 'none' : 'flex'
+      if (hint) hint.textContent = discovery === 'instagram' ? '(origen: Instagram Search)' : '(origen: Google Maps)'
+    }
+
+    // ── Software Factory: config y scraper ────────────────────────────────────
+    async function loadScrapeCoverage(module) {
+      const wrapId = module === 'softwarefactory' ? 'sf-coverage-table-wrap' : null
+      const wrap = wrapId ? document.getElementById(wrapId) : null
+      if (!wrap) return
+      wrap.textContent = 'Cargando...'
+      try {
+        const res = await fetch(`/api/scrape-coverage?module=${encodeURIComponent(module)}`)
+        const rows = await res.json()
+        if (!Array.isArray(rows) || rows.length === 0) {
+          wrap.innerHTML = '<div class="text-muted">Sin cobertura registrada aún.</div>'
+          return
+        }
+        wrap.innerHTML = `
+          <table style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr style="text-align:left;border-bottom:1px solid var(--border);">
+                <th style="padding:6px 4px;">Localidad</th>
+                <th style="padding:6px 4px;">Rubro</th>
+                <th style="padding:6px 4px;">Leads</th>
+                <th style="padding:6px 4px;">Scrapeado</th>
+                <th style="padding:6px 4px;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((row) => `
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:6px 4px;">${esc(row.locality || '(sin localidad)')}</td>
+                  <td style="padding:6px 4px;">${esc(row.rubro)}</td>
+                  <td style="padding:6px 4px;">${row.leadsCount ?? 0}</td>
+                  <td style="padding:6px 4px;">${new Date(row.scrapedAt).toLocaleString('es-AR')}</td>
+                  <td style="padding:6px 4px;">
+                    <button class="btn btn-ghost btn-xs" data-locality="${esc(row.locality)}" data-rubro="${esc(row.rubro)}" onclick="clearScrapeCoverageFromBtn(this, '${module}')">Quitar</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`
+      } catch {
+        wrap.textContent = 'No se pudo cargar la cobertura.'
+      }
+    }
+
+    async function clearScrapeCoverageFromBtn(btn, module) {
+      const locality = btn.dataset.locality || ''
+      const rubro = btn.dataset.rubro || ''
+      if (!rubro) return
+      if (!confirm(`¿Quitar cobertura para ${locality || '(sin localidad)'} · ${rubro}?`)) return
+      await fetch('/api/scrape-coverage', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ module, locality, rubro }),
+      })
+      loadScrapeCoverage(module)
+    }
+
+    function renderSfConfigLists() {
+      const zonesEl = document.getElementById('sf-zones-list')
+      const typesEl = document.getElementById('sf-business-types-list')
+      const datalist = document.getElementById('sf-business-types')
+
+      zonesEl.innerHTML = (sfConfig.zones ?? []).map((zone, i) => `
+        <div class="search-item">
+          <span class="search-item-query">${esc(zone)}</span>
+          <button class="btn btn-danger btn-xs" onclick="removeSfZone(${i});ev(event)">×</button>
+        </div>
+      `).join('') || '<div class="text-muted text-xs" style="padding:8px 0">No hay zonas configuradas.</div>'
+
+      typesEl.innerHTML = (sfConfig.businessTypes ?? []).map((type, i) => `
+        <div class="search-item">
+          <span class="search-item-query">${esc(type)}</span>
+          <button class="btn btn-danger btn-xs" onclick="removeSfBusinessType(${i});ev(event)">×</button>
+        </div>
+      `).join('') || '<div class="text-muted text-xs" style="padding:8px 0">No hay rubros por defecto.</div>'
+
+      if (datalist) {
+        datalist.innerHTML = (sfConfig.businessTypes ?? []).map(t => `<option value="${esc(t)}">`).join('')
+      }
+    }
+
+    function renderSfLocationSelect() {
+      const select = document.getElementById('sf-location')
+      if (!select) return
+      const current = select.value
+      select.innerHTML = '<option value="">Todas las zonas configuradas</option>' +
+        (sfConfig.zones ?? []).map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join('')
+      select.value = current
+    }
+
+    function renderSfZonesPreview() {
+      const el = document.getElementById('sf-zones-preview')
+      if (!el) return
+      const zones = sfConfig.zones ?? []
+      el.textContent = zones.length
+        ? `Zonas activas: ${zones.join(', ')}`
+        : 'Configurá al menos una zona en Configuración.'
+    }
+
+    function openAddSfZone() {
+      const zone = prompt('Nueva zona (ej: Lanus, Avellaneda):')
+      if (!zone?.trim()) return
+      sfConfig.zones = [...(sfConfig.zones ?? []), zone.trim()]
+      saveSoftwareFactoryConfig(false)
+    }
+
+    function openAddSfBusinessType() {
+      const type = prompt('Nuevo rubro (ej: gimnasio, inmobiliaria):')
+      if (!type?.trim()) return
+      sfConfig.businessTypes = [...(sfConfig.businessTypes ?? []), type.trim()]
+      saveSoftwareFactoryConfig(false)
+    }
+
+    function removeSfZone(i) {
+      sfConfig.zones.splice(i, 1)
+      saveSoftwareFactoryConfig(false)
+    }
+
+    function removeSfBusinessType(i) {
+      sfConfig.businessTypes.splice(i, 1)
+      saveSoftwareFactoryConfig(false)
+    }
+
+    async function saveSoftwareFactoryConfig(showAlert = true) {
+      sfConfig.waTemplate = document.getElementById('wa-template-sf')?.value ?? sfConfig.waTemplate ?? ''
+      await fetch('/api/software-factory/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(sfConfig),
+      })
+      renderSfConfigLists()
+      renderSfLocationSelect()
+      renderSfZonesPreview()
+      if (showAlert) alert('Configuración Software Factory guardada ✓')
+    }
+
+    function runSoftwareFactoryScraper() {
+      if (sfScraperEventSource) sfScraperEventSource.close()
+
+      const keyword = document.getElementById('sf-keyword')?.value.trim() || ''
+      const location = document.getElementById('sf-location')?.value.trim() || ''
+      const skipEnrichment = document.getElementById('sf-opt-skip-enrichment')?.checked ?? false
+      const skipWebAnalysis = document.getElementById('sf-opt-skip-web-analysis')?.checked ?? false
+      const enrichmentSource = document.getElementById('sf-opt-enrichment-source')?.value || 'google'
+      const force = document.getElementById('sf-opt-force')?.checked ?? false
+
+      if (!keyword && (!sfConfig.businessTypes || sfConfig.businessTypes.length === 0)) {
+        alert('Ingresá un rubro o configurá rubros por defecto en Configuración.')
+        return
+      }
+
+      const params = new URLSearchParams({
+        skipEnrichment: String(skipEnrichment),
+        skipWebAnalysis: String(skipWebAnalysis),
+        enrichmentSource,
+        force: String(force),
+      })
+      if (keyword) params.set('keyword', keyword)
+      if (location) params.set('location', location)
+
+      const logEl = document.getElementById('sf-log-terminal')
+      const logWrap = document.getElementById('sf-log-wrap')
+      const btnRun = document.getElementById('btn-run-sf-scraper')
+      const btnStop = document.getElementById('btn-stop-sf-scraper')
+      const logStatus = document.getElementById('sf-log-status')
+
+      logEl.innerHTML = ''
+      logWrap.style.display = 'block'
+      btnRun.disabled = true
+      btnStop.style.display = 'inline-flex'
+      logStatus.textContent = 'Ejecutando scraper Software Factory...'
+
+      sfScraperEventSource = new EventSource(`/api/software-factory/scrape?${params}`)
+
+      sfScraperEventSource.onmessage = (e) => {
+        const data = JSON.parse(e.data)
+        if (data.type === 'log') {
+          const line = document.createElement('div')
+          const msg = data.msg.trim()
+          if (msg.includes('ERROR') || msg.includes('error')) line.className = 'log-err'
+          else if (msg.includes('INFO') || msg.includes('✅')) line.className = 'log-info'
+          line.textContent = msg
+          logEl.appendChild(line)
+          logEl.scrollTop = logEl.scrollHeight
+        } else if (data.type === 'done') {
+          sfScraperEventSource.close()
+          sfScraperEventSource = null
+          btnRun.disabled = false
+          btnStop.style.display = 'none'
+          logStatus.textContent = data.code === 0 ? '✅ Scraping completado' : '❌ Error en scraping'
+          refreshLeads()
+          loadScrapeCoverage('softwarefactory')
+        }
+      }
+
+      sfScraperEventSource.onerror = () => {
+        btnRun.disabled = false
+        btnStop.style.display = 'none'
+        logStatus.textContent = '❌ Error de conexión'
+        sfScraperEventSource?.close()
+        sfScraperEventSource = null
+      }
+    }
+
+    function stopSoftwareFactoryScraper() {
+      sfScraperEventSource?.close()
+      sfScraperEventSource = null
+      document.getElementById('btn-run-sf-scraper').disabled = false
+      document.getElementById('btn-stop-sf-scraper').style.display = 'none'
+      document.getElementById('sf-log-status').textContent = '⏹ Detenido'
+    }
+
+    function clearSfLog() {
+      document.getElementById('sf-log-terminal').innerHTML = ''
+    }
+
+    // ── Export ────────────────────────────────────────────────────────────────
+    function exportCsv() {
+      const urls = {
+        parrillas: '/api/parrillas/export/csv',
+        misproductos: '/api/mis-productos/export/csv',
+        softwarefactory: '/api/software-factory/export/csv',
+      }
+      window.location.href = urls[currentModule] || urls.parrillas
+    }
+
+    // ── Sort ──────────────────────────────────────────────────────────────────
+    function toggleSort(field) {
+      if (sortField === field) {
+        sortDir = sortDir === 'desc' ? 'asc' : 'desc'
+      } else {
+        sortField = field
+        sortDir = 'desc'
+      }
+      document.getElementById('sort-select').value = `${field}-${sortDir}`
+      applyFilters()
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+    function esc(str) {
+      if (!str) return ''
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+    }
+
+    function formatOwnerCell(owner) {
+      if (!owner) return '—'
+      const primary = owner.primary ?? owner.contacts?.[0]
+      if (!primary) return '—'
+      const parts = [primary.name, primary.role ? `(${primary.role})` : ''].filter(Boolean)
+      const contact = primary.email || primary.phone
+      if (contact) parts.push(contact)
+      return parts.join(' ') || '—'
+    }
+
+    function decodeHtmlEntities(value) {
+      return String(value || '')
+        .replace(/&amp;/gi, '&')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;/gi, "'")
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+    }
+
+    function encodeWhatsAppText(text) {
+      return encodeURIComponent(String(text || '').normalize('NFC'))
+    }
+
+    function resolveWhatsAppUrl(whatsappUrl, phone, phones = []) {
+      const normalizedUrl = whatsappUrl?.trim()
+        ? decodeHtmlEntities(whatsappUrl.trim())
+        : undefined
+
+      const extractFromUrl = (url) => {
+        if (!url) return null
+        const waMe = String(url).match(/wa\.me\/(\d+)/i)
+        if (waMe?.[1]) return waMe[1]
+        const api = String(url).match(/[?&]phone=(\d+)/i)
+        if (api?.[1]) return api[1]
+        return null
+      }
+      const isIncomplete = (url) => {
+        if (!url?.trim()) return true
+        const t = url.trim().toLowerCase().replace(/\/+$/, '')
+        if (t === 'wa.me' || t === 'https://wa.me' || t === 'http://wa.me') return true
+        if (/wa\.me\/?$/i.test(t)) return true
+        if (/api\.whatsapp\.com\/send\/?$/i.test(t)) return true
+        return false
+      }
+      const phoneToWa = (raw) => {
+        if (!raw?.trim()) return null
+        let digits = raw.replace(/[\s\-().]/g, '').replace(/\D/g, '')
+        if (digits.startsWith('54')) digits = digits.slice(2)
+        if (digits.startsWith('0')) digits = digits.slice(1)
+        if (digits.startsWith('15') && digits.length >= 10) digits = `9${digits.slice(2)}`
+        if (!digits.startsWith('9') && digits.length >= 10) digits = `9${digits}`
+        if (digits.length < 10) return null
+        return `https://wa.me/54${digits}`
+      }
+
+      const fromUrl = extractFromUrl(normalizedUrl)
+      if (fromUrl) return `https://wa.me/${fromUrl}`
+
+      const phoneCandidate = phone?.trim() || phones.find((p) => p?.trim())?.trim()
+      if (isIncomplete(normalizedUrl) && phoneCandidate) return phoneToWa(phoneCandidate)
+      if (normalizedUrl && !isIncomplete(normalizedUrl)) {
+        const t = normalizedUrl.startsWith('http') ? normalizedUrl : `https://${normalizedUrl.replace(/^\/\//, '')}`
+        return t.split('?')[0]
+      }
+      if (phoneCandidate) return phoneToWa(phoneCandidate)
+      return null
+    }
+
+    function getLeadWhatsAppUrl(lead) {
+      return resolveWhatsAppUrl(lead?.whatsappUrl || lead?.waLink, lead?.phone, lead?.phones || [])
+    }
+
+    function getLeadEmails(lead) {
+      if (!lead) return []
+      const seen = new Set()
+      const emails = []
+      const add = (value) => {
+        const email = (value || '').trim().toLowerCase()
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || seen.has(email)) return
+        seen.add(email)
+        emails.push(email)
+      }
+      ;(lead.emails || []).forEach(add)
+      add(lead.email)
+      ;(lead.owner?.contacts || []).forEach((c) => add(c.email))
+      add(lead.owner?.primary?.email)
+      return emails
+    }
+
+    function ensureAbsoluteUrl(url) {
+      if (!url || typeof url !== 'string') return '#'
+      const s = url.trim()
+      if (!s) return '#'
+      if (/^https?:\/\//i.test(s)) return s
+      return 'https://' + s.replace(/^\/+/, '')
+    }
+
+    function ev(event) { event.stopPropagation() }
+
+    function scoreColor(score) {
+      if (score >= 65) return 'var(--hot)'
+      if (score >= 35) return 'var(--warm)'
+      return '#4a9eff'
+    }
+
+    function scoreColorBg(score) {
+      if (score >= 65) return 'rgba(255,71,87,0.1)'
+      if (score >= 35) return 'rgba(255,165,2,0.1)'
+      return 'rgba(74,158,255,0.1)'
+    }
+
+    function tempBadge(temp) {
+      const map = {
+        hot: '🔥 HOT',
+        warm: '⚡ WARM',
+        cold: '❄ COLD',
+      }
+      return `<span class="temp-badge ${temp ?? 'cold'}">${map[temp] ?? 'COLD'}</span>`
+    }
+
+    function formatReason(r) {
+      const map = {
+        'no_tiene_web': 'Sin Web',
+        'web_muy_basica': 'Web muy básica',
+        'no_tiene_ecommerce': 'Sin e-commerce',
+        'no_tiene_catalogo': 'Sin catálogo',
+        'vende_por_whatsapp': 'Vende por WA',
+        'solo_instagram': 'Solo Instagram',
+        'instagram_sin_web': 'IG sin Web',
+        'branding_debil': 'Branding débil',
+        'muchas_resenas_mala_presencia': 'Muchas reseñas',
+        'rubro_ideal': 'Rubro ideal ✓',
+        'sitio_desactualizado': 'Web desact.',
+        'whatsapp_como_canal_principal': 'WA = canal principal',
+        'sin_carrito': 'Sin carrito',
+        'telefono_sin_web': 'Tel. sin web',
+        'web_sin_catalogo_visible': 'Web sin catálogo',
+      }
+      return map[r] ?? r
+    }
+
+    function svgWa() {
+      return `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>`
+    }
+
+    function svgIg() {
+      return `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>`
+    }
+
+    function svgWeb() {
+      return `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`
+    }
+
+    function svgEmail() {
+      return `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`
+    }
+
+    function svgMaps() {
+      return `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 7 12.1 8 13 1-.9 8-7.6 8-13a8 8 0 0 0-8-8z"/></svg>`
+    }
+
+    function svgWaFull() {
+      return `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>`
+    }
+
+    function svgIgFull() {
+      return `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>`
+    }
+
+    function svgWebFull() {
+      return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`
+    }
+
+    function svgEmailFull() {
+      return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`
+    }
+  </script>
+</body>
+</html>

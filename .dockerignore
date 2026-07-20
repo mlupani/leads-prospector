@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.env
+*.log
+.DS_Store
+src/data/*.json
+!src/data/config.json
+src/data/*.csv
+README.md
+agent-transcripts
+.cursor

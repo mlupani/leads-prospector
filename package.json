@@ -1,0 +1,49 @@
+{
+  "name": "local-business-prospector",
+  "version": "1.0.0",
+  "description": "Prospección de negocios locales via Google Places + enriquecimiento web",
+  "main": "dist/scripts/main.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/dashboard/server.js",
+    "dev": "ts-node --esm src/scripts/main.ts",
+    "discover": "ts-node src/scripts/discover.ts",
+    "enrich": "ts-node src/scripts/enrich.ts",
+    "outreach": "ts-node src/scripts/outreach.ts",
+    "pipeline": "ts-node src/scripts/pipeline.ts",
+    "scrape-maps": "ts-node src/scripts/scrape-maps.ts",
+    "scrape-maps:fast": "ts-node src/scripts/scrape-maps.ts --skip-enrichment",
+    "scrape-software-factory": "ts-node src/scripts/scrape-software-factory.ts",
+    "scrape-software-factory:fast": "ts-node src/scripts/scrape-software-factory.ts --skip-enrichment",
+    "instagram-login": "ts-node src/scripts/instagram-login.ts",
+    "dashboard": "ts-node src/dashboard/server.ts",
+    "db:migrate": "ts-node src/scripts/db-migrate.ts",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@types/express": "^5.0.6",
+    "axios": "^1.7.9",
+    "cheerio": "^1.0.0",
+    "dotenv": "^16.4.7",
+    "express": "^5.2.1",
+    "libphonenumber-js": "^1.11.16",
+    "nodemailer": "^6.9.16",
+    "pg": "^8.22.0",
+    "pino": "^9.6.0",
+    "pino-pretty": "^13.0.0",
+    "playwright": "^1.51.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/cheerio": "^0.22.35",
+    "@types/node": "^22.13.9",
+    "@types/nodemailer": "^6.4.17",
+    "@types/pg": "^8.20.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

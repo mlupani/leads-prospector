@@ -1,0 +1,82 @@
+{
+  "parrillas": {
+    "searches": [
+      {
+        "keyword": "parrillas",
+        "location": "Villa dominico"
+      },
+      {
+        "keyword": "parrillas",
+        "location": "Lomas de Zamora"
+      },
+      {
+        "keyword": "parrillas",
+        "location": "Berazategui"
+      },
+      {
+        "keyword": "parrillas",
+        "location": "Quilmes"
+      },
+      {
+        "keyword": "parrillas",
+        "location": "Sarandí"
+      },
+      {
+        "keyword": "parrillas",
+        "location": "Sarandi"
+      }
+    ],
+    "waTemplate": "Hola! Como estan?\nVi su parrilla en Google y queria acercarles una propuesta rapida.\n\nSoy un desarrollador web de la zona me ubico en Gerli, Avellaneda y estoy ofreciendo una pagina web lista para parrillas/restaurantes, donde pueden mostrar:\n\n- menu digital\n- ubicacion\n- fotos\n- contacto directo por WhatsApp\n- horarios\n\nPara que vean como queda, les dejo un ejemplo real que ya tengo armado de una parrilla de lanus:\nhttps://www.parrillaelresero.com/\n\nLa idea es que puedan imaginarla con su logo, sus datos, su menu y sus fotos, sin tener que hacerla desde cero.\n\nPor solo $200.000 ya la tendrian funcionando online en menos de 24 hs.\n\nAdemas, les entrego un QR personalizado para que puedan imprimirlo y usarlo en el local, asi sus clientes pueden ver el menu digital desde cualquier celular.\n\nSi quieren, les muestro sin compromiso como quedaria para su parrilla."
+  },
+  "misproductos": {
+    "mapsSearches": [],
+    "waTemplate": "Hola {{nombre}}! Vi tu negocio en Google y quería contarte sobre Mis Productos, una plataforma que te ayuda a crear tu catálogo online y tienda para vender tus productos. ¿Te interesa? ¡Es fácil de usar y sin comisiones!"
+  },
+  "softwarefactory": {
+    "zones": [
+      "Lanus",
+      "Avellaneda",
+      "Caballito",
+      "Flores",
+      "Microcentro",
+      "Lugano",
+      "Martinez",
+      "Saavedra",
+      "San Isidro",
+      "San Telmo",
+      "Palermo",
+      "Recoleta",
+      "Belgrano"
+    ],
+    "businessTypes": [
+      "gimnasio",
+      "inmobiliaria",
+      "restaurante",
+      "hotel",
+      "apart hotel",
+      "centro de estetica",
+      "administrador de consorcios",
+      "administrador de propiedades",
+      "concesionaria",
+      "concesionario de autos",
+      "alquiler de autos",
+      "alquiler de vehiculos",
+      "empresa de seguridad",
+      "vigilancia privada",
+      "empresa de logistica",
+      "logistica y distribucion"
+    ],
+    "maxResultsPerSearch": 20,
+    "waTemplate": "Hola {{nombre}}! Vi su negocio en Google y quería contarles sobre nuestros servicios de desarrollo de software a medida: sistemas de gestión, reservas, catálogos y automatización. ¿Les interesa una charla sin compromiso?"
+  },
+  "mapsSearches": [
+    {
+      "query": "Tienda de ropa Avellaneda",
+      "maxResults": 20
+    },
+    {
+      "query": "Tienda de ropa lanus",
+      "maxResults": 20
+    }
+  ]
+}
